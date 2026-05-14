@@ -1,0 +1,100 @@
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center">
+      <button type="button" class="btn btn-outline-secondary me-3 rounded-pill shadow-sm" (click)="onBack()">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <h3 class="app-primary-color fw-bold mb-0">Menu Template</h3>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h4 class="card-title mb-4">Menu Management</h4>
+      
+      <!-- Menu Items List -->
+      <div class="menu-items">
+        <div *ngFor="let item of menuItems; let i = index" class="menu-item mb-3">
+          <div class="card">
+            <div class="card-body">
+              <!-- Menu Item View Mode -->
+              <div *ngIf="editingItem !== item" class="d-flex justify-content-between align-items-center">
+                <div>
+                  <i [class]="'me-2 ' + item.icon"></i>
+                  <span>{{item.label}}</span>
+                  <small *ngIf="item.link" class="text-muted ms-2">({{item.link}})</small>
+                </div>
+                <div>
+                  <button class="btn btn-sm btn-outline-primary me-2" (click)="editItem(item)">
+                    <i class="feather icon-edit"></i>
+                  </button>
+                  <button class="btn btn-sm" [class.btn-success]="item.isActive" [class.btn-danger]="!item.isActive"
+                    (click)="toggleActive(item)">
+                    {{item.isActive ? 'Active' : 'Inactive'}}
+                  </button>
+                  <button class="btn btn-sm btn-outline-info ms-2" (click)="addSubItem(item)">
+                    <i class="feather icon-plus"></i> Sub Item
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger ms-2" (click)="removeMenuItem(i)">
+                    <i class="feather icon-trash-2"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Menu Item Edit Mode -->
+              <div *ngIf="editingItem === item" class="edit-form">
+                <div class="mb-3">
+                  <label class="form-label">Label</label>
+                  <input type="text" class="form-control" [(ngModel)]="editingItem.label">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Icon</label>
+                  <input type="text" class="form-control" [(ngModel)]="editingItem.icon">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Link</label>
+                  <input type="text" class="form-control" [(ngModel)]="editingItem.link">
+                </div>
+                <div class="mb-3">
+                  <div class="form-check">
+                    <input type="checkbox" class="form-check-input" [(ngModel)]="editingItem.isActive">
+                    <label class="form-check-label">Active</label>
+                  </div>
+                </div>
+                <div>
+                  <button class="btn btn-primary me-2" (click)="saveItem(editingItem)">Save</button>
+                  <button class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+                </div>
+              </div>
+
+              <!-- Sub Items -->
+              <div *ngIf="item.subItems?.length" class="sub-items mt-3">
+                <div *ngFor="let subItem of item.subItems; let j = index" class="sub-item ms-4 mb-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <span>{{subItem.label}}</span>
+                      <small class="text-muted ms-2">({{subItem.link}})</small>
+                    </div>
+                    <div>
+                      <button class="btn btn-sm" [class.btn-success]="subItem.isActive" [class.btn-danger]="!subItem.isActive"
+                        (click)="subItem.isActive = !subItem.isActive; saveMenu()">
+                        {{subItem.isActive ? 'Active' : 'Inactive'}}
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger ms-2" (click)="removeSubItem(item, j)">
+                        <i class="feather icon-trash-2"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add New Menu Item Button -->
+      <button class="btn btn-primary mt-3" (click)="addMenuItem()">
+        <i class="feather icon-plus"></i> Add Menu Item
+      </button>
+    </div>
+  </div>
+</div>

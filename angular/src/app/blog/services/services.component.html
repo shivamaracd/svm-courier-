@@ -1,0 +1,97 @@
+<nav class="navbar">
+  <div class="container">
+    <div class="logo">
+      <img src="assets/images/image/logo.png" alt="logo" class="logo-img" style="width: 50px; height: 30px;">&nbsp;
+      <span>RV Courier <b>&</b> Logistics</span>
+    </div>
+    <button class="menu-toggle" (click)="toggleMenu()">
+      <i class="feather icon-menu"></i>
+    </button>
+    <div class="menu-items" [class.active]="isMenuOpen">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+      <a routerLink="/track" routerLinkActive="active">Track Order</a>
+      <a routerLink="/services" routerLinkActive="active">Services</a>
+      <a routerLink="/about" routerLinkActive="active">About Us</a>
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      <a routerLink="/login" class="login-btn">
+        <i class="feather icon-user"></i>
+        Login
+      </a>
+    </div>
+  </div>
+</nav>
+
+<section class="services-page">
+  <div class="container">
+    <h1 class="page-title">Our Services</h1>
+    <p class="page-intro">
+      At RV Courier & Logistics, we provide end-to-end shipping solutions that ensure efficiency and reliability at every stage. With our own fleet, we manage fast and secure deliveries in any regions, offering direct control over service quality. For areas beyond our reach, we collaborate with trusted partners, ensuring global coverage with consistent service. Whether it's Air Freight, Road Transport, Warehousing, or Last mile Delivery, we offer a full spectrum of logistics solutions tailored to your needs. Powered by advanced technology and 24/7 support, we ensure a smooth, transparent experience for both domestic and international shipments.
+    </p>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon icon-teal">
+          <i class="feather icon-send"></i>
+        </div>
+        <h2 class="service-title">AIR FREIGHT SOLUTIONS</h2>
+        <div class="service-content">
+          <p>We handle time-sensitive shipments with fast, secure deliveries worldwide and door-to-door service.</p>
+          <p>Expedited air freight for urgent local deliveries, with global and domestic logistics providers.</p>
+          <ul>
+            <li>Customs handling</li>
+            <li>Real-time updates</li>
+            <li>Insurance options for high-value or fragile cargo</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon icon-teal">
+          <i class="feather icon-globe"></i>
+        </div>
+        <h2 class="service-title">INTERNATIONAL LOGISTICS</h2>
+        <div class="service-content">
+          <p>Comprehensive international logistics services for smooth, door-to-door deliveries across borders.</p>
+          <ul>
+            <li><strong>Global Reach Expertise</strong> – Worldwide coverage</li>
+            <li><strong>Customs Handling</strong> – Professional management of international customs clearance and compliance</li>
+            <li><strong>Partners</strong> – Strong alliances with global networks</li>
+            <li>Global insurance options for international shipments</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon icon-grey">
+          <i class="feather icon-truck"></i>
+        </div>
+        <h2 class="service-title">WAREHOUSING & DISTRIBUTION</h2>
+        <div class="service-content">
+          <p>Efficient warehousing and distribution services for local and international markets with secure storage and timely fulfillment.</p>
+          <ul>
+            <li><strong>Domestic</strong> – Flexible, secure storage solutions</li>
+            <li><strong>International</strong> – Global warehouses for seamless distribution and cross-border fulfillment</li>
+            <li><strong>Integration</strong> – Streamlined processes</li>
+            <li>Insurance services for stored goods and in-transit shipments</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon icon-grey">
+          <i class="feather icon-package"></i>
+        </div>
+        <h2 class="service-title">SURFACE TRANSPORT (ROAD & RAIL)</h2>
+        <div class="service-content">
+          <p>Efficient surface transport for domestic and international deliveries with safe and on-time, door-to-door services.</p>
+          <ul>
+            <li><strong>Domestic</strong> – Cost-effective road and rail solutions</li>
+            <li><strong>International</strong> – Seamless cross-border transport with expert customs management and smooth clearance</li>
+            <li><strong>Partners</strong> – Strong alliances</li>
+            <li>Cargo insurance available</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

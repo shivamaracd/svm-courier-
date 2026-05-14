@@ -1,0 +1,273 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="d-flex align-items-center">
+    <button type="button" class="btn btn-outline-secondary me-3 rounded-pill shadow-sm" (click)="onBack();onCancel()">
+      <i class="fas fa-arrow-left"></i> Back
+    </button>
+    <h3 class="text-primary fw-bold mb-0">Booking</h3>
+  </div>
+</div>
+
+<div class="d-flex justify-content-end">
+  <button type="button" class="btn btn-danger rounded-pill shadow-sm" (click)="onDelete()">Delete</button>
+</div>
+<div class="custom-card p-4 shadow-sm">
+
+  <form [formGroup]="shipmentForm" class="needs-validation" novalidate>
+
+    <div class="form-row">
+
+      <label>AWB No./Traking:</label>
+      <div class="w-100">
+        <div class="input-with-checkbox">
+          <input formControlName="awb_no" class="form-control form-control-sm rounded-pill" placeholder="AWB Number"
+            [readonly]="isAutoGenerate" />
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="isAutoGenerate"
+              [ngModelOptions]="{standalone: true}" (change)="onAutoGenerateChange($event)" id="autoGenerateCheck">
+            <label class="form-check-label" for="autoGenerateCheck">Auto</label>
+          </div>
+        </div>
+      </div>
+
+      <label>Booking Date:</label>
+      <div class="w-100">
+        <input formControlName="booking_date" type="date" class="form-control form-control-sm rounded-pill" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Ref No.:</label>
+      <div class="w-100">
+        <input formControlName="ref_no" class="form-control form-control-sm rounded-pill" placeholder="REF Number" />
+      </div>
+      <label>P.O No:</label>
+      <div class="w-100">
+        <input formControlName="po_no" class="form-control form-control-sm rounded-pill" placeholder="P.O Number" />
+      </div>
+    
+    </div>
+
+    <div class="form-row">
+      <label>Client:</label>
+      <div class="w-100">
+        <!-- <input formControlName="client" class="form-control form-control-sm rounded-pill" placeholder="Client Name" /> -->
+        <select formControlName="client" class="form-control form-control-sm rounded-pill">
+          <!-- <option value="" disabled selected>Select Service</option> -->
+          <option [value]="item.client_name" *ngFor="let item of clientData">{{item.client_name}}</option>
+        </select>
+      </div>
+      <label>Service:</label>
+    
+      <div class="w-100">
+        <select formControlName="billing_service" class="form-control form-control-sm rounded-pill">
+          <!-- <option value="" disabled selected>Select Service</option> -->
+          <option value="Air">Air</option>
+          <option value="Surface">Surface</option>
+          <option value="Express">Express</option>
+        </select>
+      </div>
+
+    </div>
+    <div class="form-row">
+      <label>Type.:</label>
+      <div class="w-100">
+        <select formControlName="type" class="form-control form-control-sm rounded-pill">
+          <!-- <option value="" disabled selected>Select Type</option> -->
+          <option value="Document">Document</option>
+          <option value="Non Document">Non Document</option>
+          <option value="Other">Others</option>
+        </select>
+      </div>
+      <!-- <label>Pickup Point:</label> -->
+      <label>Origin:</label>
+      <div class="w-100">
+        <input formControlName="pickup_point" class="form-control form-control-sm rounded-pill" placeholder="Origin" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Consignee Name:</label>
+      <div class="w-100">
+        <input formControlName="consignor_name" class="form-control form-control-sm rounded-pill"
+          placeholder="New Consignee Name" />
+      </div>
+      <label>Consignee Address:</label>
+      <div class="w-100">
+        <input formControlName="company_name" class="form-control form-control-sm rounded-pill"
+          placeholder="Consignee Address" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Destination:</label>
+      <!-- <label>Origin/City:</label> -->
+      <div class="w-100">
+        <input formControlName="origin_city" class="form-control form-control-sm rounded-pill"
+          placeholder="Destination" />
+      </div>
+      <label>State:</label>
+      <div class="w-100">
+        <input formControlName="state" class="form-control form-control-sm rounded-pill" placeholder="State" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Country:</label>
+      <div class="w-100">
+        <input formControlName="country" class="form-control form-control-sm rounded-pill" placeholder="Country" />
+      </div>
+      <label>Pin Code:</label>
+      <div class="w-100">
+        <input formControlName="pin_code" class="form-control form-control-sm rounded-pill" placeholder="Pin Code" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Mobile No:</label>
+      <div class="w-100">
+        <input formControlName="mobile_no" class="form-control form-control-sm rounded-pill"
+          placeholder="Mobile Number" />
+      </div>
+      <label>Alt. Mobile No:</label>
+      <div class="w-100">
+        <input formControlName="alt_mobile_no" class="form-control form-control-sm rounded-pill"
+          placeholder="Alternate Mobile Number" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Email ID:</label>
+      <div class="w-100">
+        <input formControlName="email_id" class="form-control form-control-sm rounded-pill" placeholder="Email ID" />
+      </div>
+      <label>GSTIN:</label>
+      <div class="w-100">
+        <input formControlName="gstin" class="form-control form-control-sm rounded-pill" placeholder="GSTIN" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Aadhaar No:</label>
+      <div class="w-100">
+        <input formControlName="aadhaar_no" class="form-control form-control-sm rounded-pill"
+          placeholder="Aadhaar Number" />
+      </div>
+      <label>Warehousing Receipt No:</label>
+      <div class="w-100">
+        <input formControlName="warehousing_receipt_no" class="form-control form-control-sm rounded-pill"
+          placeholder="Warehousing Receipt No" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Challan No:</label>
+      <div class="w-100">
+        <input formControlName="challan_no" class="form-control form-control-sm rounded-pill"
+          placeholder="Challan Number" />
+      </div>
+      <label>Delivery No:</label>
+      <div class="w-100">
+        <input formControlName="delivery_no" class="form-control form-control-sm rounded-pill"
+          placeholder="Delivery Number" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Uploads Document:</label>
+      <div class="w-100">
+        <input class="form-control form-control-sm rounded-pill" placeholder="files" type="file" />
+      </div>
+      <label>Remark:</label>
+      <div class="w-100">
+        <input class="form-control form-control-sm rounded-pill" placeholder="remark" formControlName="remark"
+          type="input" />
+      </div>
+    </div>
+
+    <!-- Weight Details Section -->
+    <div class="form-group row align-items-center mt-3">
+      <label class="col-sm-2 col-form-label font-weight-bold">Weight Details</label>
+      <div class="col-sm-3">
+        <div class="form-check">
+          <input type="checkbox" formControlName="volumetric_weight" class="form-check-input" id="volumetricWeight">
+          <label class="form-check-label" for="volumetricWeight">Volumetric Weight</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group row">
+      <label class="col-sm-2 col-form-label">Pkgs*</label>
+      <div class="col-sm-2">
+        <input type="number" formControlName="pkgs" class="form-control form-control-sm rounded-pill" />
+      </div>
+
+      <label class="col-sm-2 col-form-label text-right">Actual Wt</label>
+      <div class="col-sm-2">
+        <input type="number" formControlName="actual_weight" class="form-control form-control-sm rounded-pill"
+          step="0.001" />
+      </div>
+
+      <div class="col-sm-2">
+        <select formControlName="weight_unit" class="form-control form-control-sm rounded-pill">
+          <!-- <option value="GM">GM(1000Mg)</option> -->
+          <option value="KG">KG(1000Gm)</option>
+          <option value="T">T(1000Kg)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group row">
+      <label class="col-sm-2 col-form-label">Final Chargeable Wt*</label>
+      <div class="col-sm-2">
+        <span type="number" formControlName="pkgs" class="form-control form-control-sm rounded-pill">
+          {{ Math.max(shipmentForm.get('actual_weight')?.value || 0, finalResult) }}
+        </span>
+      </div>
+    </div>
+    <!-- Volumetric Dimensions (Visible Only When Checkbox is Checked) -->
+    <div *ngIf="shipmentForm.get('volumetric_weight')?.value">
+      <div class="form-group row mt-2">
+        <label class="col-sm-1 col-form-label font-weight-bold">Length:</label>
+        <div class="col-sm-2">
+          <input type="number" formControlName="length"
+            class="form-control form-control-sm rounded-pill text-center font-weight-bold" (input)="calculate()" />
+        </div>
+
+        <label class="col-sm-1 col-form-label font-weight-bold">Width:</label>
+        <div class="col-sm-2">
+          <input type="number" formControlName="width"
+            class="form-control form-control-sm rounded-pill text-center font-weight-bold" (input)="calculate()" />
+        </div>
+
+        <label class="col-sm-1 col-form-label font-weight-bold">Height:</label>
+        <div class="col-sm-2">
+          <input type="number" formControlName="height"
+            class="form-control form-control-sm rounded-pill text-center font-weight-bold" (input)="calculate()" />
+        </div>
+
+        <label class="col-sm-1 col-form-label font-weight-bold">Divisor:</label>
+        <div class="col-sm-2">
+          <input type="number" formControlName="divisor"
+            class="form-control form-control-sm rounded-pill text-center font-weight-bold" (input)="calculate()" />
+        </div>
+      </div>
+
+      <!-- Result Display -->
+      <div class="row mt-2">
+        <label class="col-sm-2 col-form-label font-weight-bold">Volumetric Weight:</label>
+        <div class="col-sm-4">
+          <span class="form-control form-control-sm rounded-pill bg-light text-center font-weight-bold">
+            {{ finalResult }}
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="d-flex justify-content-start mt-4">
+      <button type="submit" class="btn btn-primary rounded-pill shadow-sm" (click)="onSubmit()">
+        <i class="fas fa-save me-1"></i> Submit
+      </button>
+    </div>
+  </form>
+
+</div>

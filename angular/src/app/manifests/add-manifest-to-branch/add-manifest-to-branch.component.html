@@ -1,0 +1,144 @@
+<!-- <div class="container custom-form-container"> -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="d-flex align-items-center">
+    <button type="button" class="btn btn-outline-secondary me-3 rounded-pill shadow-sm" (click)="onBack();onCancel()">
+      <i class="fas fa-arrow-left"></i> Back
+    </button>
+    <h3 class="text-primary fw-bold mb-0">Manifest to Branch</h3>
+  </div>
+</div>
+
+<div class="d-flex justify-content-end">
+  <button type="button" class="btn btn-danger rounded-pill shadow-sm" (click)="onDelete()">Delete</button>
+</div>
+
+<div class="custom-card p-4 shadow-sm">
+  <form [formGroup]="manifestForm" class="needs-validation" novalidate>
+    <h5 class="text-primary mb-3 border-bottom pb-2 fw-bold">
+      <i class="fas fa-file-alt me-2"></i>Manifest Details
+    </h5>
+    <div class="form-row">
+      <label>Tracking Number:</label>
+      <div class="w-100">
+        <select formControlName="tracking_number" class="form-control form-control-sm rounded-pill">
+          <option value="" disabled>Select Tracking number</option>
+          <option [value]="item.awb_no" *ngFor="let item of trackingOptions">{{item.awb_no}}</option>
+        </select>
+      </div>
+      <label>Origin:</label>
+      <div class="w-100">
+        <input formControlName="origin" class="form-control form-control-sm rounded-pill" placeholder="Enter origin" />
+        <div *ngIf="origin?.invalid && (origin?.dirty || origin?.touched)" class="text-danger small">
+          <div *ngIf="origin?.errors?.['required']">Origin is required</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Manifest Number:</label>
+      <div class="w-100">
+        <input formControlName="manifest_number" class="form-control form-control-sm rounded-pill"
+          placeholder="Auto-generated manifest number" readonly />
+        <div *ngIf="manifest_number?.invalid && (manifest_number?.dirty || manifest_number?.touched)"
+          class="text-danger small">
+          <div *ngIf="manifest_number?.errors?.['required']">Manifest number is required</div>
+          <div *ngIf="manifest_number?.errors?.['pattern']">Manifest number should contain only letters and numbers
+          </div>
+        </div>
+      </div>
+      <label>Manifest Ref. No.:</label>
+      <div class="w-100">
+        <input formControlName="reference_number" class="form-control form-control-sm rounded-pill"
+          placeholder="Enter reference number" />
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Consignee Name:</label>
+      <div class="w-100">
+        <input formControlName="consignee_name" class="form-control form-control-sm rounded-pill"
+          placeholder="Enter consignee name" />
+      </div>
+      <label>Date:</label>
+      <div class="w-100">
+        <input formControlName="date" type="date" class="form-control form-control-sm rounded-pill" />
+        <div *ngIf="date?.invalid && (date?.dirty || date?.touched)" class="text-danger small">
+          <div *ngIf="date?.errors?.['required']">Date is required</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Manifest to:</label>
+      <div class="w-100">
+        <select formControlName="destination" class="form-control form-control-sm rounded-pill">
+          <option value="Vendor">Vendor</option>
+          <option value="Branch">Branch</option>
+        </select>
+      </div>
+      <label *ngIf="manifestForm.get('destination')?.value === 'Branch'">Branch:</label>
+      <div class="w-100" *ngIf="manifestForm.get('destination')?.value === 'Branch'">
+        <select formControlName="branch" class="form-control form-control-sm rounded-pill">
+          <option value="">Select Branch</option>
+          <option *ngFor="let branch of branchList" [value]="branch.branch_name">{{ branch.branch_name }}</option>
+        </select>
+      </div>
+      <label *ngIf="manifestForm.get('destination')?.value === 'Vendor'">Vendor:</label>
+      <div class="w-100" *ngIf="manifestForm.get('destination')?.value === 'Vendor'">
+        <select formControlName="vendor" class="form-control form-control-sm rounded-pill">
+          <option value="">Select Vendor</option>
+          <option *ngFor="let vendor of vendorList" [value]="vendor.vandor_name">{{ vendor.vandor_name }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Status:</label>
+      <div class="w-100">
+        <select formControlName="status" class="form-control form-control-sm rounded-pill">
+          <option value="In Transit">In Transit</option>
+          <option value="Out for Delivery">Out for Delivery</option>
+          <option value="Delivered">Delivered</option>
+          <option value="RTO">RTO</option>
+          <option value="Completed">Completed</option>
+          <option value="Failed">Failed</option>
+          <option value="Package Lost">Package Lost</option>
+        </select>
+        <div *ngIf="status?.invalid && (status?.dirty || status?.touched)" class="text-danger small">
+          <div *ngIf="status?.errors?.['required']">Status is required</div>
+        </div>
+      </div>
+      <label>Remarks:</label>
+      <div class="w-100">
+        <input formControlName="remarks" class="form-control form-control-sm rounded-pill"
+          placeholder="Enter remarks" />
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Driver Name:</label>
+      <div class="w-100">
+        <input formControlName="driver_name" class="form-control form-control-sm rounded-pill"
+          placeholder="Enter driver name" />
+      </div>
+      <label>Transporter Id:</label>
+      <div class="w-100">
+        <input formControlName="driver_contact" class="form-control form-control-sm rounded-pill"
+          placeholder="Enter driver contact" />
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Vehicle Number:</label>
+      <div class="w-100">
+        <input formControlName="vehicle_number" class="form-control form-control-sm rounded-pill"
+          placeholder="Enter vehicle number" />
+      </div>
+      <label>Upload file:</label>
+      <div class="w-100">
+        <input type="file" class="form-control form-control-sm rounded-pill" placeholder="Upload" />
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-start mt-4">
+      <button type="submit" class="btn btn-primary rounded-pill shadow-sm" (click)="onSubmit()">
+        <i class="fas fa-save me-1"></i> Submit
+      </button>
+    </div>
+  </form>
+</div>

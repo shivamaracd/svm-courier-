@@ -1,0 +1,31 @@
+.menu-items {
+  .menu-item {
+    .card {
+      border-left: 3px solid #7987a1;
+      transition: all 0.3s ease;
+
+      &:hover {
+        border-left-color: #727cf5;
+      }
+    }
+  }
+}
+
+.sub-items {
+  .sub-item {
+    border-left: 2px solid #e9ecef;
+    padding-left: 1rem;
+  }
+}
+
+.edit-form {
+  background-color: #f8f9fa;
+  padding: 1rem;
+  border-radius: 0.25rem;
+}
+
+.btn {
+  i {
+    font-size: 1rem;
+  }
+}

@@ -1,0 +1,53 @@
+<section>
+  <div class="container">
+    <div class="row style-heading">
+      <div class="col-sm-12">
+        <div class="d-flex justify-content-between">
+          <div class="d-flex align-items-center">
+            <a class="btn btn-primarys mb-2 me-3" (click)="openClientModal()"><i
+                class="feather icon-plus icon-md items-plus"></i> Add Manfest Forworder</a>
+            <h4 class="mb-0">Manifest to Forworder</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card bg-white">
+      <div class="row" style="overflow-x: auto;">
+        <table id="myTable1" class="table table-responsive" style="width:100%">
+          <thead>
+            <tr>
+              <th>Tracking Number</th>
+              <th>Manifest Number</th>
+              <th>Date</th>
+              <th>Origin</th>
+              <th>Destination</th>
+              <th>Vehicle Number</th>
+              <th>Status</th>
+              <!-- <th>Actions</th> -->
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data">
+              <td (click)="editManifest(item.id)" class="text-primary cursor-pointer">{{ item.tracking_number }}</td>
+              <td (click)="editManifest(item.id)" class="text-primary cursor-pointer">{{ item.manifest_number }}</td>
+              <td>{{ item.created_at | date:'dd/MM/yyyy' }}</td>
+              <td>{{ item.origin }}</td>
+              <td>{{ item.destination }}</td>
+              <td>{{ item.vehicle_number }}</td>
+              <td>{{ item.status }}</td>
+              <!-- <td>
+                <button class="btn btn-primary rounded-pill shadow-sm" (click)="editManifest(item.id)">
+                  Edit
+                </button>
+              </td> -->
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- <div class="modal-backdrop fade" [class.show]="showViewModal" [style.display]="showViewModal ? 'block' : 'none'"></div> -->

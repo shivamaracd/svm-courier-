@@ -1,0 +1,81 @@
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <a routerLink="/dashboard" class="sidebar-brand nobleui-logo">
+      <p class="text-white">RV Courier</p>
+    </a>
+
+    <div class="sidebar-toggler not-active" #sidebarToggler (click)="toggleSidebar($event)">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+
+  <div class="sidebar-body" (mouseenter)="operSidebarFolded()" (mouseleave)="closeSidebarFolded()" [perfectScrollbar]>
+    <ul class="sidebar-nav metismenu" id="sidebar-menu" #sidebarMenu>
+      <ng-container *ngFor="let item of menuItems">
+        <!-- Title items -->
+        <li class="nav-item nav-category" *ngIf="item.isTitle">{{ item.label }}</li>
+
+        <!-- Regular menu items -->
+        <li class="nav-item mt-4" *ngIf="!item.isTitle && item.isActive !== false">
+          <!-- Items with subitems -->
+          <a class="nav-link" *ngIf="hasItems(item)" href="javascript:void(0);">
+            <i class="link-icon" [featherIcon]="item.icon" *ngIf="item.icon"></i>
+            <span class="link-title">{{ item.label }}</span>
+            <span class="link-arrow" [featherIcon]="'chevron-down'"></span>
+          </a>
+
+          <!-- Items without subitems -->
+          <a class="nav-link nav-link-ref" [routerLink]="item.link" *ngIf="!hasItems(item)" [routerLinkActive]="['active']"
+            [attr.data-parent]="item.parentId">
+            <i class="link-icon" [featherIcon]="item.icon" *ngIf="item.icon"></i>
+            <span class="link-title">{{ item.label }}</span>
+            <span class="badge bg-{{item.badge.variant}}" *ngIf="item.badge">{{item.badge.text}}</span>
+          </a>
+
+          <!-- Subitems container -->
+          <ul class="sidebar-nav sub-menu nav-second-level" *ngIf="hasItems(item)" aria-expanded="false">
+            <ng-container *ngFor="let subitem of item.subItems">
+              <li class="nav-item" *ngIf="subitem.isActive !== false" [ngClass]="{'side-nav-item': hasItems(subitem)}">
+                <!-- Subitems with their own subitems -->
+                <a class="nav-link side-nav-link-a-ref" *ngIf="hasItems(subitem)" href="javascript:void(0);">
+                  <i class="link-icon" [featherIcon]="subitem.icon" *ngIf="subitem.icon"></i>
+                  <span class="link-title">{{ subitem.label }}</span>
+                  <span class="link-arrow" [featherIcon]="'chevron-down'"></span>
+                </a>
+
+                <!-- Regular subitems -->
+                <a class="nav-link nav-link-ref" [routerLink]="subitem.link" *ngIf="!hasItems(subitem)"
+                  [attr.data-parent]="subitem.parentId">
+                  <i class="link-icon icons" [featherIcon]="subitem.icon" *ngIf="subitem.icon"></i>
+                  {{ subitem.label }}
+                </a>
+
+                <!-- Third level items -->
+                <ul class="sidebar-nav sub-menu nav-third-level" *ngIf="hasItems(subitem)" aria-expanded="false">
+                  <li class="nav-item" *ngFor="let subSubitem of subitem.subItems">
+                    <a class="nav-link nav-link-ref" [routerLink]="subSubitem.link" [routerLinkActive]="['active']"
+                      [attr.data-parent]="subSubitem.parentId">
+                      <i class="link-icon" [featherIcon]="subitem.icon" *ngIf="subitem.icon"></i>
+                      {{ subSubitem.label }}
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            </ng-container>
+          </ul>
+        </li>
+      </ng-container>
+
+      <!-- Logout item -->
+      <li class="nav-item nav-item-logout">
+        <a (click)="onLogout($event)" class="nav-link">
+          <span class="link-title">
+            <i class="link-icon icon-log" [featherIcon]="'log-out'"></i> Log Out
+          </span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>

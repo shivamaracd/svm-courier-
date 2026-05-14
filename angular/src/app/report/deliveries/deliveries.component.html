@@ -1,0 +1,168 @@
+<div class="container">
+  <h2>Shipment Tracking Details</h2>
+
+  <div class="filter-bar" [formGroup]="onSearchForm">
+    <input type="text" placeholder="Enter Tracking Number" formControlName="trackingNumber" />
+    <button class="search-btn" type="button" (click)="onSubmit()">
+      <i class="fas fa-search"></i> Search
+    </button>
+    <button class="print-receipt-btn" type="button" (click)="printReceipt()">
+      <i class="fas fa-print"></i> Print Receipt
+    </button>
+  </div>
+
+  <div class="tracking-details" *ngIf="displayNull">
+    <!-- Shipment Basic Info -->
+    <div class="section">
+      <h3>Shipment Information</h3>
+      <div class="info-grid">
+          <label>Tracking Number:  <span class="text-primary fw-bold">{{data?.tracking_number}}</span></label>
+          <label>Client Name:  <span class="text-primary fw-bold">{{data?.client_name}}</span></label>
+          <label>Pickup Point:  <span class="text-primary fw-bold">{{data?.pickup_point}}</span></label>
+          <label>Service Type:  <span class="text-primary fw-bold">{{data?.service_type}}</span></label>
+          <label>Client Address:  <span class="text-primary fw-bold">{{data?.client_address}}</span></label>
+          <label>Client City:  <span class="text-primary fw-bold">{{data?.client_city}}</span></label>
+          <label>Client State:  <span class="text-primary fw-bold">{{data?.client_state}}</span></label>
+          <label>Client Country:  <span class="text-primary fw-bold">{{data?.client_country}}</span></label>
+          <label>Client PIN Code:  <span class="text-primary fw-bold">{{data?.client_pin_code}}</span></label>
+          <label>Client Mobile:  <span class="text-primary fw-bold">{{data?.client_mobile}}</span></label>
+          <label>Client Email:  <span class="text-primary fw-bold">{{data?.client_email}}</span></label>
+          <!-- <label>Indent No:  <span class="text-primary fw-bold">{{data.indent_no}}</span></label>
+          <label>Packages:  <span class="text-primary fw-bold">{{data.packages}}</span></label>
+          <label>Actual Weight:  <span class="text-primary fw-bold">{{data.actual_weight}} kg</span></label>
+          <label>Weight Unit:  <span class="text-primary fw-bold">{{data.weight_unit}}</span></label>
+          <label>Length:  <span class="text-primary fw-bold">{{data.length}} cm</span></label>
+          <label>Client:  <span class="text-primary fw-bold">{{data.client}}</span></label>
+          
+          <label>Service Type:  <span class="text-primary fw-bold">{{data.billing_service}}</span></label>
+          <label>Indent No: <span class="text-primary fw-bold">{{data.indent_no}}</span></label>
+          <label>Packages:  <span class="text-primary fw-bold">{{data.packages}}</span></label>
+          <label>Actual Weight:  <span class="text-primary fw-bold">{{data.actual_weight}} kg</span></label> -->
+      </div>
+    </div>
+    
+    <!-- Origin Details -->
+    <div class="section">
+      <!-- <h3>Origin Information</h3> -->
+      <div class="info-grid">
+        <label>Booking Date:  <span class="text-primary fw-bold">{{data?.booking_date | date}}</span></label>
+          <label>Consignee Name:  <span class="text-primary fw-bold">{{data?.consignee_name}}</span></label>
+          <label>Consignee Address:  <span class="text-primary fw-bold">{{data?.consignee_address}}</span></label>
+          <label>Consignee City:  <span class="text-primary fw-bold">{{data?.consignee_city}}</span></label>
+          <label>Consignee State:  <span class="text-primary fw-bold">{{data?.consignee_state}}</span></label>
+          <label>Consignee Country:  <span class="text-primary fw-bold">{{data?.consignee_country}}</span></label>
+          <label>Consignee PIN Code:  <span class="text-primary fw-bold">{{data?.consignee_pin_code}}</span></label>
+          <label>Consignee Mobile:  <span class="text-primary fw-bold">{{data?.consignee_mobile}}</span></label>
+          <label>Consignee Email:  <span class="text-primary fw-bold">{{data?.consignee_email}}</span></label>
+          <label>Type:  <span class="text-primary fw-bold">{{data?.type}}</span></label>
+        </div>
+    </div>
+
+    <!-- Manifest Details -->
+    <div class="section">
+      <h3>Manifest Information</h3>
+      <div class="info-grid">
+        <label>Manifest Number:  <span class="text-primary fw-bold">{{data?.manifest_number}}</span></label>
+        <label>Manifest Date:  <span class="text-primary fw-bold">{{data?.manifest_date | date}}</span></label>
+        <label>Forwarding By:  <span class="text-primary fw-bold">{{data?.forwarding_by}}</span></label>
+        <label>Forwarding Number:  <span class="text-primary fw-bold">{{data?.forwarding_number}}</span></label>
+        <!-- <label>Destination:  <span class="text-primary fw-bold">{{data?.manifest_destination}}</span></label>
+        <label>Branch:  <span class="text-primary fw-bold">{{data?.branch}}</span></label>
+        <label>Status:  <span class="text-primary fw-bold">{{data?.manifest_status}}</span></label>
+        <label>Forwarding By:  <span class="text-primary fw-bold">{{data?.forwarding_by}}</span></label> -->
+        <label>Destination:  <span class="text-primary fw-bold">{{data?.destination}}</span></label>
+        <label>Branch:  <span class="text-primary fw-bold">{{data?.branch}}</span></label>
+        <label>Status:  <span class="text-primary fw-bold">{{data?.manifest_status}}</span></label>
+      </div>
+    </div>
+
+    <!-- Transport Details -->
+    <div class="section">
+      <h3>Transport Information</h3>
+      <div class="info-grid">
+        <label>Vehicle Number:  <span class="text-primary fw-bold">{{data?.vehicle_number}}</span></label>
+        <label>Driver Name:  <span class="text-primary fw-bold">{{data?.driver_name}}</span></label>
+        <label>Driver Contact:  <span class="text-primary fw-bold">{{data?.driver_contact}}</span></label>
+      </div>
+    </div>
+
+    <!-- Delivery Details -->
+    <div class="section">
+      <h3>Delivery Information</h3>
+      <div class="info-grid">
+        <label>Delivery Date:  <span class="text-primary fw-bold">{{data?.delivery_date | date}}</span></label>
+        <label>Delivery Time:  <span class="text-primary fw-bold">{{data?.delivery_time}}</span></label>
+        <label>Received By:  <span class="text-primary fw-bold">{{data?.received_by}}</span></label>
+        <label>Relation:  <span class="text-primary fw-bold">{{data?.relation}}</span></label>
+        <label>Receiver Mobile:  <span class="text-primary fw-bold">{{data?.receiver_mobile}}</span></label>
+      </div>
+    </div>
+
+    <!-- Vendor Details -->
+    <div class="section">
+      <h3>Vendor Information</h3>
+      <div class="info-grid">
+        <label>Vendor Name:  <span class="text-primary fw-bold">{{data?.vendor_name}}</span></label>
+        <label>Description:  <span class="text-primary fw-bold">{{data?.vander_description}}</span></label>
+        <label>Address:  <span class="text-primary fw-bold">{{data?.vander_address}}</span></label>
+        <label>Contact Person:  <span class="text-primary fw-bold">{{data?.contact_person}}</span></label>
+        <label>Email:  <span class="text-primary fw-bold">{{data?.vendor_email}}</span></label>
+      </div>
+    </div>
+
+    <!-- Remarks Section -->
+    <div class="section">
+      <h3>Remarks</h3>
+      <div class="info-grid">
+        <label>Shipment Remark:  <span class="text-primary fw-bold">{{data?.shipment_remark}}</span></label>
+        <label>Manifest Remark:  <span class="text-primary fw-bold">{{data?.manifest_remark}}</span></label>
+        <label>Delivery Remark:  <span class="text-primary fw-bold">{{data?.delivery_remark}}</span></label>
+      </div>
+    </div>
+
+   
+  </div>
+
+  <div class="section">
+    <!-- <h3>Origin Information</h3> -->
+    <div class="info-grid" style="font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif; background: #f8fafc; border-radius: 10px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+      <label style="color: #1e293b; font-weight: 600; font-size: 1.08rem; margin-bottom: 8px;">
+        Created By:  
+        <span style="color: #0ea5e9; font-weight: bold; font-family: 'Montserrat', 'Segoe UI', sans-serif;">{{data?.created_by}}</span>
+      </label>
+      <label style="color: #1e293b; font-weight: 600; font-size: 1.08rem; margin-bottom: 8px;">
+        Module:  
+        <span style="color: #6366f1; font-weight: bold; font-family: 'Montserrat', 'Segoe UI', sans-serif;">{{data?.module}}</span>
+      </label>
+      <label style="color: #1e293b; font-weight: 600; font-size: 1.08rem; margin-bottom: 8px;">
+        Created Date:  
+        <span style="color: #16a34a; font-weight: bold; font-family: 'Montserrat', 'Segoe UI', sans-serif;">{{data?.created_date | date}}</span>
+      </label>
+      <label style="color: #1e293b; font-weight: 600; font-size: 1.08rem; margin-bottom: 8px;">
+        Created Time:  
+        <span style="color: #16a34a; font-weight: bold; font-family: 'Montserrat', 'Segoe UI', sans-serif;">{{data?.created_time}}</span>
+      </label>
+      <label style="color: #1e293b; font-weight: 600; font-size: 1.08rem; margin-bottom: 8px;">
+        Updated By:  
+        <span style="color: #f59e42; font-weight: bold; font-family: 'Montserrat', 'Segoe UI', sans-serif;">{{data?.updated_by}}</span>
+      </label>
+      <label style="color: #1e293b; font-weight: 600; font-size: 1.08rem; margin-bottom: 8px;">
+        Updated Module:  
+        <span style="color: #f59e42; font-weight: bold; font-family: 'Montserrat', 'Segoe UI', sans-serif;">{{data?.updated_module}}</span>
+      </label>
+      <label style="color: #1e293b; font-weight: 600; font-size: 1.08rem; margin-bottom: 8px;">
+        Updated Date:  
+        <span style="color: #e11d48; font-weight: bold; font-family: 'Montserrat', 'Segoe UI', sans-serif;">{{data?.updated_date | date}}</span>
+      </label>
+      <label style="color: #1e293b; font-weight: 600; font-size: 1.08rem; margin-bottom: 8px;">
+        Updated Time:  
+        <span style="color: #e11d48; font-weight: bold; font-family: 'Montserrat', 'Segoe UI', sans-serif;">{{data?.updated_time}}</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- No Data Message -->
+  <div class="no-data" *ngIf="!displayNull">
+    <p>No tracking information found. Please check the tracking number and try again.</p>
+  </div>
+</div>

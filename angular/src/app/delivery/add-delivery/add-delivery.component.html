@@ -1,0 +1,112 @@
+<!-- <div class="container custom-form-container"> -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="d-flex align-items-center">
+    <button type="button" class="btn btn-outline-secondary me-3 rounded-pill shadow-sm" (click)="onBack();onCancel()">
+      <i class="fas fa-arrow-left"></i> Back
+    </button>
+    <h3 class="text-primary fw-bold mb-0">Delivery</h3>
+  </div>
+</div>
+
+<div class="custom-card p-4 shadow-sm">
+  <form [formGroup]="deliveryForm">
+    <div class="form-row">
+      <label>Tracking Number:</label>
+      <!-- <input type="text" formControlName="tracking_number" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter tracking number" /> -->
+      <div class="w-100">
+        <select formControlName="tracking_number" class="form-control form-control-sm rounded-pill">
+          <option value="" disabled>Select Tracking number</option>
+          <option [value]="item.awb_no" *ngFor="let item of trackingOptions">{{item.awb_no}}</option>
+        </select>
+      </div>
+      <label>Booked On:</label>
+      <input type="date" formControlName="booked_on" class="form-control form-control-sm rounded-pill"
+        placeholder="Select date" />
+    </div>
+    <div class="form-row">
+      <label>Origin:</label>
+      <input formControlName="origin" class="form-control form-control-sm rounded-pill" placeholder="Enter origin" />
+      <label>Destination:</label>
+      <input formControlName="destination" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter Destination" />
+    </div>
+    <div class="form-row">
+      <label>Consignee Name:</label>
+      <input formControlName="consignee_name" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter consignee name" />
+      <label>Shipper:</label>
+      <input formControlName="shipper" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter shipper name" />
+    </div>
+
+    <div class="form-row" *ngIf="deliveryForm.get('forwarding_no')?.value !== ''">
+      <label>Forwarding No:</label>
+      <input formControlName="forwarding_no" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter forwarding number" />
+      <label>Forwording By:</label>
+      <input formControlName="forwarding_by" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter forwarding number" />
+    </div>
+
+    <div class="form-row" *ngIf="deliveryForm.get('manifest_to')?.value !== ''">
+      <label>Manifest to:</label>
+      <input formControlName="manifest_to" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter Manifest to" />
+      <label>{{deliveryForm.get('manifest_to')?.value === 'Branch' ? 'Branch' : 'Vendor'}}</label>
+      <input formControlName="place" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter {{deliveryForm.get('manifest_to')?.value === 'Branch' ? 'branch' : 'vendor'}}" />
+    </div>
+
+    <div class="form-row">
+      <label>Status:</label>
+      <select id="status" formControlName="status" class="form-select form-select-sm rounded-pill">
+        <option value="" disabled selected>Select status</option>
+        <option value="Lost/Damaged">Lost/Damaged</option>
+        <option value="Delivered">Delivered</option>
+        <option value="Return to Office">Return to Office</option>
+        <option value="Intransit">In-Transit</option>
+        <option value="Misroute">Mis-Route</option>
+      </select>
+      <label>Upload file:</label>
+      <div class="w-100">
+        <input type="file" class="form-control form-control-sm rounded-pill" placeholder="Upload" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Delivery Date:</label>
+      <input type="date" formControlName="delivery_date" class="form-control form-control-sm rounded-pill"
+        placeholder="Select delivery date" />
+      <label>Delivery Time:</label>
+      <input type="time" formControlName="delivery_time" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter delivery time" />
+    </div>
+    <div class="form-row">
+      <label>Received By:</label>
+      <input formControlName="received_by" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter receiver name" />
+      <label>Relation:</label>
+      <input formControlName="relation" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter relation" />
+    </div>
+    <div class="form-row">
+      <label>Mobile Number:</label>
+      <input type="tel" pattern="[0-9]{10}" maxlength="10" formControlName="mobile_number"
+        class="form-control form-control-sm rounded-pill" placeholder="Enter mobile number" />
+      <label>Landline Number:</label>
+      <input type="tel" pattern="[0-9]{10}" maxlength="10" formControlName="landline_number"
+        class="form-control form-control-sm rounded-pill" placeholder="Enter landline number" />
+    </div>
+    <div class="form-row">
+      <label>Remark:</label>
+      <input type="text" formControlName="remark" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter remark" />
+    </div>
+    <div class="d-flex justify-content-start mt-4">
+      <button type="submit" class="btn btn-primary rounded-pill shadow-sm" (click)="onSubmit()">
+        <i class="fas fa-save me-1"></i> Submit
+      </button>
+    </div>
+  </form>
+</div>

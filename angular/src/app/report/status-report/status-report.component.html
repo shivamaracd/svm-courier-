@@ -1,0 +1,110 @@
+<section>
+  <div class="container">
+    <div class="row style-heading">
+      <div class="col-sm-12 col-md-4">
+        <h4>Status Report</h4>
+      </div>
+
+      <div class="row style-heading">  
+        <div class="col-sm-12 col-md-12">
+          <div class="row">
+  
+            <!-- Predefined Date Filter -->
+            <div class="col-sm-12 col-md-3 mb-2">
+              <select class="form-select" [(ngModel)]="predefinedRange" (change)="onPredefinedRangeChange($event)">
+                <option value="">Select Range</option>
+                <option value="today">Today</option>
+                <option value="yesterday">Yesterday</option>
+                <option value="quarter">This Quarter</option>
+                <option value="year">This Year</option>
+              </select>
+            </div>
+  
+            <!-- Start Date -->
+            <div class="col-sm-12 col-md-2 mb-2">
+              <input type="date" class="form-control" [(ngModel)]="startDate" (change)="onDateChange()"
+                placeholder="Start Date" />
+            </div>
+  
+            <!-- End Date -->
+            <div class="col-sm-12 col-md-2 mb-2">
+              <input type="date" class="form-control" [(ngModel)]="endDate" (change)="onDateChange()"
+                placeholder="End Date" />
+            </div>
+  
+            <!-- Tracking Number Selector -->
+            <!-- <div class="col-sm-12 col-md-3 mb-2">
+              <select class="form-select" aria-label="Default select example" (change)="getDataPicupReport($event)">
+                <option value="">Select Tracking Number</option>
+                <option *ngFor="let item of trackingOptions" [value]="item.awb_no">{{item.awb_no}}</option>
+              </select>
+            </div> -->
+  
+            <div class="col-sm-12 col-md-2 mb-2">
+              <button class="btn btn-success w-100" (click)="exportToExcel()">Export</button>
+             
+            </div>
+          </div>
+        </div>
+  
+        <!-- <div class="col-sm-12 col-md-12">
+          <div class="row">
+            <div class="col-sm-12 col-md-3 mb-2">
+              <select class="form-select" aria-label="Default select example" (change)="getDataMISReport($event)">
+                <option value="">Select Client</option>
+                <option *ngFor="let item of clientData" [value]="item.client_name">{{item.client_name}}</option>
+              </select>
+            </div>
+          </div>
+        </div> -->
+      </div>
+      <!-- <div class="col-sm-12 col-md-8">
+        <div class="row">
+          <div class="col-sm-12 col-md-4">
+            
+          </div>
+          <div class="col-sm-12 col-md-4 d-flex justify-content-end">
+          </div>
+          <div class="col-sm-12 col-md-4">
+            <select class="form-select" aria-label="Default select example" (click)="getDataMISReport($event)">
+              <option value="">Select Tracking Number</option>
+              <option *ngFor="let item of trackingOptions" [value]="item.awb_no">{{item.awb_no}}</option>
+            </select>
+          </div>
+        </div>
+      </div> -->
+    </div>
+    <div class="card bg-white">
+      <div class="row" style="overflow-x: auto;">
+        <table id="myTable4" class="table table-responsive" style="width:100%">
+          <thead>
+            <tr>
+              <th>Tracking Number</th>
+              <th>Booking Date</th>
+              <th>Destination</th>
+              <th>Consignee Name</th>
+              <th>Consignee Mobile Number</th>
+              <th>Delivery Date</th>
+              <th>Status</th>
+              <!-- <th>Action</th> -->
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data">
+              <td>{{ item.tracking_number || '-' }}</td>
+              <td>{{ item.booking_date !== '0000-00-00' ? (item.booking_date | date:'dd/MM/yyyy') : '-' }}</td>
+              <td>{{ item.destination }}</td>
+              <td>{{ item.consignee_name }}</td>
+              <td>{{ item.consignee_mobile_number }}</td>
+              <td>{{ item.delivery_date !== '0000-00-00' ? (item.delivery_date | date:'dd/MM/yyyy') : '-'}}</td>
+              <td>{{ item.status }}</td>
+              <!-- <td>
+                <i class="fas fa-print" (click)="printPage(item.tracking_number)" style="cursor: pointer;"></i>
+              </td> -->
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,235 @@
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center">
+      <button type="button" class="btn btn-outline-secondary me-3 rounded-pill shadow-sm" (click)="onBack();onCancel()">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <h3 class="app-primary-color fw-bold mb-0">User</h3>
+    </div>
+
+    <div class="d-flex gap-2" *ngIf="editShow">
+      <button type="button" class="btn btn-danger rounded-pill shadow-sm" (click)="deleteMember(this.data)">
+        <i class="feather icon-trash"></i> Delete
+      </button>
+      <button type="button" class="btn btn-info rounded-pill shadow-sm" (click)="goToMenu(this.data)">
+        <i class="feather icon-settings"></i> Menu Permissions
+      </button>
+    
+
+
+    <!-- Menu Permissions Modal -->
+    <div class="modal" id="menuPermissionsModal" tabindex="-1" role="dialog">
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Menu Permissions</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Menu</th>
+                    <th class="text-center" style="width: 120px;">View Access</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Main menu items -->
+                  <ng-container *ngFor="let menu of menuItems; let i = index">
+                    <tr>
+                      <td>
+                        <strong>{{ menu.label }}</strong>
+                      </td>
+                      <td class="text-center">
+                        <div class="form-check form-switch d-flex justify-content-center">
+                          <input type="checkbox" class="form-check-input" [id]="'menu_' + i"
+                            [(ngModel)]="menuPermissions[menu.label]" (change)="updatePermission(i, menu.label, true)"
+                            style="cursor: pointer;">
+                        </div>
+                      </td>
+                    </tr>
+                    <!-- Sub menu items -->
+                    <tr *ngFor="let subItem of menu.subItems; let j = index">
+                      <td class="ps-4">
+                        {{ subItem.label }}
+                      </td>
+                      <td class="text-center">
+                        <div class="form-check form-switch d-flex justify-content-center">
+                          <input type="checkbox" class="form-check-input" [id]="'submenu_' + i + '_' + j"
+                            [(ngModel)]="menuPermissions[subItem.label]"
+                            (change)="updatePermission(j, subItem.label, false, menu.label)" style="cursor: pointer;">
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
+            <button type="button" class="btn btn-primary" (click)="saveMenuPermissions()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="custom-card p-4 shadow-sm">
+  <form [formGroup]="memberForm">
+    <div class="form-row">
+      <label>First Name:</label>
+      <input formControlName="firstName" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter first name" />
+      <label>Last Name:</label>
+      <input formControlName="lastName" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter last name" />
+    </div>
+    <div *ngIf="memberForm.get('firstName')?.invalid && memberForm.get('firstName')?.touched"
+      class="text-danger small ms-4 mb-2">
+      First Name is required
+    </div>
+    <div *ngIf="memberForm.get('lastName')?.invalid && memberForm.get('lastName')?.touched"
+      class="text-danger small ms-4 mb-2">
+      Last Name is required
+    </div>
+    <div class="form-row">
+      <label>Email:</label>
+      <input formControlName="email" class="form-control form-control-sm rounded-pill" placeholder="Enter email" />
+      <label>User Name:</label>
+      <input formControlName="userName" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter User Name" />
+    </div>
+    <div *ngIf="memberForm.get('email')?.invalid && memberForm.get('email')?.touched"
+      class="text-danger small ms-4 mb-2">
+      {{ emailError }}
+    </div>
+    <div *ngIf="memberForm.get('userName')?.invalid && memberForm.get('userName')?.touched"
+      class="text-danger small ms-4 mb-2">
+      User Name is required
+    </div>
+    <div class="form-row">
+      <label>Password:</label>
+      <div class="position-relative">
+        <input [type]="showPassword ? 'text' : 'password'" formControlName="password"
+          class="form-control form-control-sm rounded-pill" placeholder="Enter password" />
+        <div class="position-absolute top-50 end-0 translate-middle-y pe-3" style="cursor: pointer;">
+          <i class="far" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"
+            (click)="showPassword = !showPassword"></i>
+        </div>
+      </div>
+      <label>Confirm Password:</label>
+      <div class="position-relative">
+        <input [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword"
+          class="form-control form-control-sm rounded-pill" placeholder="Confirm password" />
+        <div class="position-absolute top-50 end-0 translate-middle-y pe-3" style="cursor: pointer;">
+          <i class="far" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword"
+            (click)="showConfirmPassword = !showConfirmPassword"></i>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="memberForm.get('password')?.invalid && memberForm.get('password')?.touched"
+      class="text-danger small ms-4 mb-2">
+      Password is required
+    </div>
+    <div *ngIf="memberForm.get('confirmPassword')?.invalid && memberForm.get('confirmPassword')?.touched"
+      class="text-danger small ms-4 mb-2">
+      <span *ngIf="memberForm.get('confirmPassword')?.errors?.['required']">Confirm password is required</span>
+      <span *ngIf="passwordMatchError">Passwords do not match</span>
+    </div>
+    <div class="form-row">
+      <label>Address1:</label>
+      <input formControlName="address" class="form-control form-control-sm rounded-pill" placeholder="Enter address" />
+      <label>Address2:</label>
+      <input formControlName="address2" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter address line 2" />
+    </div>
+    <div *ngIf="memberForm.get('address')?.invalid && memberForm.get('address')?.touched"
+      class="text-danger small ms-4 mb-2">
+      Address is required
+    </div>
+    <div class="form-row">
+      <label>City:</label>
+      <input class="form-control form-control-sm rounded-pill" type="text" placeholder="Enter city" formControlName="city">
+      <label>State:</label>
+      <input formControlName="state" class="form-control form-control-sm rounded-pill" placeholder="Enter state" />
+      <!-- <select formControlName="state" class="form-control form-control-sm rounded-pill">
+          <option value="">Select state</option>
+          <option *ngFor="let state of states" [value]="state.id">{{ state.name }}</option>
+          <input type="text">
+        </select> -->
+    </div>
+
+    <div class="form-row">
+      <label>Country:</label>
+      <select formControlName="country" class="form-control form-control-sm rounded-pill" [disabled]="true">
+        <option *ngFor="let country of countries" [value]="country.id">{{ country.name }}</option>
+      </select>
+      <label>Pin code:</label>
+      <input formControlName="pincode" class="form-control form-control-sm rounded-pill" placeholder="Enter pin code" />
+    </div>
+
+    <div class="form-row">
+      <label>Mobile No:</label>
+      <input formControlName="mobileNo" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter mobile number" />
+    </div>
+    <div *ngIf="memberForm.get('mobileNo')?.invalid && memberForm.get('mobileNo')?.touched"
+      class="text-danger small ms-4 mb-2">
+      Mobile number is required
+    </div>
+
+    <hr class="my-4">
+    <h5 class="app-primary-color mb-3">Bank Details</h5>
+
+    <div class="form-row">
+      <label>Bank Name:</label>
+      <input formControlName="bank_name" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter bank name" />
+      <label>Account Number:</label>
+      <input formControlName="account_number" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter account number" />
+    </div>
+
+    <div class="form-row">
+      <label>Account Name:</label>
+      <input formControlName="account_name" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter account name" />
+      <label>IFSC Code:</label>
+      <input formControlName="ifsc_code" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter IFSC code" />
+    </div>
+    <div class="form-row">
+      <label>City:</label>
+      <input formControlName="bank_city" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter bank city" />
+      <label>State:</label>
+      <input formControlName="bank_state" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter bank state" />
+    </div>
+
+    <div class="form-row">
+      <label>Country:</label>
+      <input formControlName="bank_country" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter bank country" />
+      <label>Pincode:</label>
+      <input formControlName="bank_pincode" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter bank pincode" />
+    </div>
+
+    <div class="form-row">
+      <label>Email:</label>
+      <input formControlName="bank_email" class="form-control form-control-sm rounded-pill"
+        placeholder="Enter bank email" />
+    </div>
+
+    <div class="d-flex justify-content-start mt-4">
+      <button type="button" class="btn app-primary-button rounded-pill shadow-sm" (click)="onSubmit()">
+        <i class="fas fa-save me-1"></i> Submit
+      </button>
+    </div>
+  </form>
+</div>
+</div>

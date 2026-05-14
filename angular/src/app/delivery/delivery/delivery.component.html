@@ -1,0 +1,67 @@
+<section>
+  <div class="container">
+    <div class="row style-heading">
+      <div class="col-sm-12">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <h4  class="app-primary-color fw-bold mb-2">Delivery Update</h4>
+            <!-- <h4 *ngIf="hideTitle" class="app-primary-color fw-bold mb-2">Delivery Report</h4> -->
+            
+            <!-- <a class="btn btn-primarys" (click)="openClientModal()"><i class="feather icon-plus icon-md items-plus"></i>
+              Add</a> -->
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <div class="col-sm-12">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-3" style="width: 100%;">
+            <input type="text" class="form-control form-control-sm rounded-pill" placeholder="Enter Tracking Number" [(ngModel)]="trackingNumber" style="max-width: 300px;">
+            <button class="btn btn-primary btn-sm rounded-pill" (click)="searchByTracking()">
+              <i class="feather icon-search"></i> Search
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card bg-white">
+      <div class="row" style="overflow-x: auto;">
+        <table id="myTable8" class="table table-responsive" style="width:100%">
+          <thead>
+            <tr>
+              <th>Tracking No.</th>
+              <th>Origin</th>
+              <th>Shipper</th>
+              <th>Mobile Number</th>
+              <th>Delivery Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data; let i = index">
+              <td (click)="onEdit(item.id)" class="text-primary cursor-pointer">{{ item.tracking_number || '-' }}</td>
+              <td>{{ item.origin || '-' }}</td>
+              <td>{{ item.shipper || '-' }}</td>
+              <td>{{ item.mobile_number || '-' }}</td>
+              <td>{{ item.delivery_date !== '0000-00-00' ? (item.delivery_date | date:'dd/MM/yyyy') : '-' }}</td>
+              <td [ngClass]="getStatusClass(item.status)" class="fw-bold">
+                {{ item.status || 'Pending' }}
+              </td>
+              <td>
+                <button class="btn btn-danger rounded-pill shadow-sm" (click)="onDelete(item.id)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+
+
+  </div>
+
+</section>

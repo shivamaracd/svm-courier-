@@ -1,0 +1,102 @@
+<section>
+  <div class="container">
+    <div class="row style-heading">
+      <div class="col-sm-12 col-md-4">
+        <h4 *ngIf="!isPrint">Pickup Report</h4>
+        <h4 *ngIf="isPrint">Pickup Report Print</h4>
+      </div>
+      <div class="col-sm-12 col-md-12">
+        <div class="row">
+
+          <!-- Predefined Date Filter -->
+          <div class="col-sm-12 col-md-3 mb-2">
+            <select class="form-select" [(ngModel)]="predefinedRange" (change)="onPredefinedRangeChange($event)">
+              <option value="">Select Range</option>
+              <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="quarter">This Quarter</option>
+              <option value="year">This Year</option>
+            </select>
+          </div>
+
+          <!-- Start Date -->
+          <div class="col-sm-12 col-md-2 mb-2">
+            <input type="date" class="form-control" [(ngModel)]="startDate" (change)="onDateChange()"
+              placeholder="Start Date" />
+          </div>
+
+          <!-- End Date -->
+          <div class="col-sm-12 col-md-2 mb-2">
+            <input type="date" class="form-control" [(ngModel)]="endDate" (change)="onDateChange()"
+              placeholder="End Date" />
+          </div>
+
+
+
+          <div class="col-sm-12 col-md-2 mb-2">
+            <button class="btn btn-success w-100" (click)="exportToExcel()" *ngIf="!isPrint">Export</button>
+            <button *ngIf="isPrint" class="btn btn-success w-100" (click)="printReceipt()">
+              <i class="fas fa-print"></i> Print Receipt
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-12 col-md-12">
+        <div class="row">
+          <div class="col-sm-12 col-md-3 mb-2">
+            <select class="form-select" aria-label="Default select example" (change)="getDataPicupReport($event)">
+              <option value="">Select Client</option>
+              <option *ngFor="let item of clientData" [value]="item.client_name">{{item.client_name}}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-12 col-md-12">
+        <div class="row">
+          <!-- Multiple Tracking Numbers Input -->
+          <div class="col-sm-12 col-md-6 mb-2">
+            <textarea class="form-control" [(ngModel)]="trackingNumbersInput" (change)="onTrackingNumbersChange()"
+              placeholder="Enter tracking numbers separated by comma (e.g. TR12345,TR123411)" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="card bg-white">
+      <div class="row" style="overflow-x: auto;">
+        <table id="summary1" class="table table-responsive" style="width:100%">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Tracking Number</th>
+              <th>Destination</th>
+              <th>Booking Date</th>
+              <th>Destination Pincode</th>
+              <th>Consignee Name</th>
+              <th>Consignee Address</th>
+              <th>Consignee Mobile Number</th>
+              <th>Weight</th>
+              <!-- <th>Status</th> -->
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of data">
+              <td>{{ item.client_name || '-' }}</td>
+              <td>{{ item.tracking_number || '-' }}</td>
+              <td>{{ item.destination || '-' }}</td>
+              <td>{{ item.booking_date !== '0000-00-00' ? (item.booking_date | date:'dd/MM/yyyy') : '-' }}</td>
+              <td>{{ item.destination_pincode }}</td>
+              <td>{{ item.consignee_name }}</td>
+              <td>{{ item.consignee_address }}</td>
+              <td>{{ item.consignee_mobile_number }}</td>
+              <td>{{ item.weight }}</td>
+              <!-- <td>{{ item.weight }}</td> -->
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
