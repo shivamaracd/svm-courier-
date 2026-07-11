@@ -41,7 +41,7 @@ export class AddManifestToBranchComponent implements OnInit {
       destination: ['Vendor'], // Default value can be Vendor or Branch
       branch: [''],
       vendor: [''],
-      status: ['In Transit', Validators.required],
+      status: ['in_transit', Validators.required],
       remarks: ['Yes'],
       driver_contact: [''],
       vehicle_number: [''],

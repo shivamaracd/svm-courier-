@@ -53,7 +53,7 @@
         <!-- <input formControlName="client" class="form-control form-control-sm rounded-pill" placeholder="Client Name" /> -->
         <select formControlName="client" class="form-control form-control-sm rounded-pill">
           <!-- <option value="" disabled selected>Select Service</option> -->
-          <option [value]="item.client_name" *ngFor="let item of clientData">{{item.client_name}}</option>
+          <option [value]="item.id" *ngFor="let item of clientData">{{item.client_name}}</option>
         </select>
       </div>
       <label>Service:</label>

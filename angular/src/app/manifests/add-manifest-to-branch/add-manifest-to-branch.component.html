@@ -93,13 +93,12 @@
       <label>Status:</label>
       <div class="w-100">
         <select formControlName="status" class="form-control form-control-sm rounded-pill">
-          <option value="In Transit">In Transit</option>
-          <option value="Out for Delivery">Out for Delivery</option>
-          <option value="Delivered">Delivered</option>
-          <option value="RTO">RTO</option>
-          <option value="Completed">Completed</option>
-          <option value="Failed">Failed</option>
-          <option value="Package Lost">Package Lost</option>
+          <option value="in_transit">In-Transit</option>
+          <option value="out_for_delivery">Out for delivery</option>
+          <option value="delivered">Delivered</option>
+          <option value="return_to_office">Return to Office</option>
+          <option value="lost_damaged">Lost/Damaged</option>
+          <option value="misroute">Mis-Route</option>
         </select>
         <div *ngIf="status?.invalid && (status?.dirty || status?.touched)" class="text-danger small">
           <div *ngIf="status?.errors?.['required']">Status is required</div>

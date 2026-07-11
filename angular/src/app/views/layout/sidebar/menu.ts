@@ -59,15 +59,15 @@ export const MENU: MenuItem[] =
       subItems: [
         {
           label: 'Manifest to Forworder',
-          link: '/manifest/manifest',
+          link: '/manifests/manifest-to-forworder',
         },
         {
           label: 'Manifest to Branch',
-          link: '/manifest/manifest-branch',
+          link: '/manifests/manifest-to-branch',
         },
         {
           label: 'Manifest DRS',
-          link: '/manifest/manifest-drs',
+          link: '/manifests/manifest-to-drs',
         }
       ]
     },
@@ -190,15 +190,15 @@ export const COMPANY: MenuItem[] = [
     subItems: [
       {
         label: 'Manifest to Forworder',
-        link: '/manifest/manifest',
+        link: '/manifests/manifest-to-forworder',
       },
       {
         label: 'Manifest to Branch',
-        link: '/manifest/manifest-branch',
+        link: '/manifests/manifest-to-branch',
       },
       {
         label: 'Manifest DRS',
-        link: '/manifest/manifest-drs',
+        link: '/manifests/manifest-to-drs',
       }
     ]
   },

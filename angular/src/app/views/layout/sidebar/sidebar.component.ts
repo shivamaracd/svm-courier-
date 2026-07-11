@@ -85,17 +85,17 @@ export class SidebarComponent implements OnInit, AfterViewInit {
       "subItems": [
         {
           "label": "Manifest to Forworder",
-          "link": "/manifest/manifest",
+          "link": "/manifests/manifest-to-forworder",
           "isActive": true
         },
         {
           "label": "Manifest to Branch",
-          "link": "/manifest/manifest-branch",
+          "link": "/manifests/manifest-to-branch",
           "isActive": true
         },
         {
           "label": "Manifest DRS",
-          "link": "/manifest/manifest-drs",
+          "link": "/manifests/manifest-to-drs",
           "isActive": true
         }
       ]

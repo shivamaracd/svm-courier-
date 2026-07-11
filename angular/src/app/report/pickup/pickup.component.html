@@ -45,7 +45,7 @@
       <div class="col-sm-12 col-md-12">
         <div class="row">
           <div class="col-sm-12 col-md-3 mb-2">
-            <select class="form-select" aria-label="Default select example" (change)="getDataPicupReport($event)">
+            <select class="form-select" aria-label="Default select example" [(ngModel)]="selectedClient" (change)="onClientChange($event)">
               <option value="">Select Client</option>
               <option *ngFor="let item of clientData" [value]="item.client_name">{{item.client_name}}</option>
             </select>

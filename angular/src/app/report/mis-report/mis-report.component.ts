@@ -19,6 +19,7 @@ export class MisReportComponent implements OnInit {
   public quickTimeFilter: any = ''
   public predefinedRange: string = '';
   public clientData: any[] = []
+  public selectedClient: string = '';
   public isPrint: boolean = false;
   public deliveryBoyName: string = '';
   private runSheetCounter: number = 1;
@@ -34,6 +35,7 @@ export class MisReportComponent implements OnInit {
     this.quickTimeFilter = ''
     this.getSepment();
     this.getClient();
+    this.applyMISFilter();
   }
 
   getSepment() {
@@ -50,40 +52,37 @@ export class MisReportComponent implements OnInit {
     })
   }
 
-  getDataMISReport(data: any) {
-    console.log(data.target.value)
-    // this.ngxLoader.start();
-    this.__service.getDataMISReport(data.target.value).subscribe((res: any) => {
-      console.log(res)
+  applyMISFilter() {
+    const payload: any = {};
+
+    if (this.startDate && this.endDate) {
+      payload.start = this.startDate;
+      payload.end = this.endDate;
+    }
+    if (this.selectedClient) {
+      payload.client = this.selectedClient;
+    }
+
+    this.__service.getFilterMISdata(payload).subscribe((res: any) => {
       $('#summary3').DataTable().clear();
       $('#summary3').DataTable().destroy();
       this.data = res.data;
       $.getScript('/assets/table/table.js');
-      // this.ngxLoader.stop();
     }, (err: any) => {
+      console.log(err);
       $('#summary3').DataTable().destroy();
       $('#summary3').DataTable().clear();
       $.getScript('/assets/table/table.js');
-      // this.ngxLoader.stop();
-    })
+    });
+  }
+
+  onClientChange(event: any) {
+    this.selectedClient = event.target.value || '';
+    this.applyMISFilter();
   }
 
   onDateChange() {
-    console.log('Start:', this.startDate, 'End:', this.endDate);
-    // Add your data filtering logic here
-    let data = { start: this.startDate, end: this.endDate }
-    this.__service.getFilterMISdata(data).subscribe((res: any) => {
-      console.log(res)
-      $('#summary3').DataTable().clear();
-      $('#summary3').DataTable().destroy();
-      this.data = res.data;
-      $.getScript('/assets/table/table.js');
-    }, err => {
-      console.log(err)
-      $('#summary3').DataTable().destroy();
-      $('#summary3').DataTable().clear();
-      $.getScript('/assets/table/table.js');
-    })
+    this.applyMISFilter();
   }
 
   onPredefinedRangeChange(event: any) {
@@ -114,8 +113,7 @@ export class MisReportComponent implements OnInit {
 
     this.startDate = start.toISOString().split('T')[0];
     this.endDate = end.toISOString().split('T')[0];
-
-    this.onDateChange();
+    this.applyMISFilter();
   }
 
 
@@ -213,7 +211,7 @@ export class MisReportComponent implements OnInit {
                   <div style="padding: 10px;">
                     <strong>Mode(✓)</strong> &nbsp;
                     <label style="margin-right: 15px;">Surface <input type="checkbox" ${item.billing_service === 'Surface' ? 'checked' : ''}></label>
-                    <label style="margin-right: 15px;">Air Cargo <input type="checkbox" ${item.billing_service === 'Air Cargo' ? 'checked' : ''}></label>
+                    <label style="margin-right: 15px;">Air Cargo <input type="checkbox" ${item.billing_service === 'Air' ? 'checked' : ''}></label>
                     <label>Express <input type="checkbox" ${item.billing_service === 'Express' ? 'checked' : ''}></label>
                   </div>
                 </div>
@@ -338,7 +336,7 @@ export class MisReportComponent implements OnInit {
                   <th style="border:1px solid #000; padding:8px; background-color:#ffffff; font-size: 14px;">DESTINATION</th>
                 </tr>
                 <tr>
-                  <td style="border:1px solid #000; padding:20px;">&nbsp; ${item.origin_city || ''}</td>
+                  <td style="border:1px solid #000; padding:20px;">&nbsp; ${item.client_pincode || ''}</td>
                   <td style="border:1px solid #000; padding:20px;">&nbsp; ${item.destination_pincode || ''}</td>
                 </tr>
                 <tr>

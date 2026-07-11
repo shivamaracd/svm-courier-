@@ -32,7 +32,7 @@ export class AddManifestToForworderComponent implements OnInit {
       date: [new Date().toISOString().split('T')[0], Validators.required],
       forwarding_number: [''],
       forwarding_by: [''],
-      status: ['In Transit', Validators.required],
+      status: ['in_transit', Validators.required],
       remarks: ['Yes'],
       driver_contact: [''],
       vehicle_number: [''],

@@ -25,9 +25,12 @@ export class DrsReportComponent implements OnInit {
   private runSheetCounter: number = 1;
 
   // Properties for DRS Report
-  runSheetNo: string = 'RS20250701001';
+  runSheetNo: string = '';
   currentDate: Date = new Date();
   drsData: any[] = [];
+  searchSheetNo: string = '';
+  searchError: string = '';
+  manifest: any = null;
 
   constructor(public __service: ReportService, private ngxLoader: NgxUiLoaderService, private shipment: ShipmentService, private __clintService: ClientService, private router: Router) { }
 
@@ -42,6 +45,41 @@ export class DrsReportComponent implements OnInit {
     this.getSepment();
     this.getClient();
     this.loadClientData();
+  }
+
+  searchByDRSSheetNo(): void {
+    const sheetNo = (this.searchSheetNo || '').trim();
+    this.searchError = '';
+    this.data = [];
+    this.manifest = null;
+
+    if (!sheetNo) {
+      this.searchError = 'Please enter a DRS Sheet No.';
+      return;
+    }
+
+    this.ngxLoader.start();
+    this.__service.getDRSReportBySheetNo(sheetNo).subscribe((res: any) => {
+      this.ngxLoader.stop();
+      if (res.status === 200 && res.manifest) {
+        this.manifest = res.manifest;
+        this.data = res.data || [];
+        this.runSheetNo = res.manifest.drs_sheet_no || sheetNo;
+        this.deliveryBoyName = res.manifest.delivery_boys_name || '';
+        this.currentDate = res.manifest.drs_sheet_date
+          ? new Date(res.manifest.drs_sheet_date)
+          : new Date();
+        this.searchError = '';
+      } else {
+        this.searchError = res.message || 'No DRS Manifest found for this DRS Sheet No.';
+        this.runSheetNo = sheetNo;
+        this.deliveryBoyName = '';
+      }
+    }, (err: any) => {
+      this.ngxLoader.stop();
+      this.searchError = 'Failed to load DRS report. Please try again.';
+      console.log(err);
+    });
   }
 
   getSepment() {

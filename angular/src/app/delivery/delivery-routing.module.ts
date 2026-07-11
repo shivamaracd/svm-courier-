@@ -9,6 +9,7 @@ const routes: Routes = [
   {path:'delivery', component:DeliveryComponent},
   {path:'add', component:AddDeliveryComponent},
   {path:'delivery-import', component:DeliveryImportComponent},
+  {path:'delivery-report', component:DeliveryComponent},
   {path:'delivery-update', component:DeliveryComponent},
   {path:'delivery-update/:id', component:AddDeliveryComponent}
 ];

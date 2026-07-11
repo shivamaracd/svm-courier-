@@ -26,6 +26,7 @@ export class PickupComponent implements OnInit {
 
   filteredData: any[] = [];
   clientData: any = []
+  selectedClient: string = '';
   isPrint: boolean = false;
   constructor(public __service: ReportService, private ngxLoader: NgxUiLoaderService, private shipment: ShipmentService, private __clientService: ClientService, private router: Router) { }
 
@@ -39,6 +40,7 @@ export class PickupComponent implements OnInit {
     this.quickTimeFilter = ''
     this.getSepment();
     this.getClient();
+    this.applyPickupFilter();
   }
 
   getClient() {
@@ -55,41 +57,46 @@ export class PickupComponent implements OnInit {
     })
   }
 
-  getDataPicupReport(data: any) {
-    console.log(data.target.value)
-    // this.ngxLoader.start();
-    this.__service.getDataPicupReport(data.target.value).subscribe((res: any) => {
-      console.log(res)
+  applyPickupFilter() {
+    const payload: any = {};
+
+    if (this.startDate && this.endDate) {
+      payload.start = this.startDate;
+      payload.end = this.endDate;
+    }
+    if (this.selectedClient) {
+      payload.client = this.selectedClient;
+    }
+    if (this.trackingNumbersInput && this.trackingNumbersInput.trim()) {
+      const trackingNumbers = this.trackingNumbersInput
+        .split(',')
+        .map(num => num.trim())
+        .filter(num => num.length > 0);
+      if (trackingNumbers.length > 0) {
+        payload.trackingNumbers = trackingNumbers;
+      }
+    }
+
+    this.__service.getFilterPicupdata(payload).subscribe((res: any) => {
       $('#summary1').DataTable().clear();
       $('#summary1').DataTable().destroy();
       this.data = res.data;
       $.getScript('/assets/table/table.js');
-      // this.ngxLoader.stop();
     }, (err: any) => {
+      console.log(err);
       $('#summary1').DataTable().destroy();
       $('#summary1').DataTable().clear();
       $.getScript('/assets/table/table.js');
-      // this.ngxLoader.stop();
-    })
+    });
   }
 
+  onClientChange(event: any) {
+    this.selectedClient = event.target.value || '';
+    this.applyPickupFilter();
+  }
 
   onDateChange() {
-    console.log('Start:', this.startDate, 'End:', this.endDate);
-    // Add your data filtering logic here
-    let data = { start: this.startDate, end: this.endDate }
-    this.__service.getFilterPicupdata(data).subscribe((res: any) => {
-      console.log("this is data",res)
-      $('#summary1').DataTable().clear();
-      $('#summary1').DataTable().destroy();
-      this.data = res.data;
-      $.getScript('/assets/table/table.js');
-    }, err => {
-      console.log(err)
-      $('#summary1').DataTable().destroy();
-      $('#summary1').DataTable().clear();
-      $.getScript('/assets/table/table.js');
-    })
+    this.applyPickupFilter();
   }
 
   onPredefinedRangeChange(event: any) {
@@ -120,43 +127,11 @@ export class PickupComponent implements OnInit {
 
     this.startDate = start.toISOString().split('T')[0];
     this.endDate = end.toISOString().split('T')[0];
-
-    this.onDateChange();
+    this.applyPickupFilter();
   }
 
   onTrackingNumbersChange() {
-    // If input is empty, reset to show all data
-    if (!this.trackingNumbersInput.trim()) {
-      this.getDataPicupReport({ target: { value: '' } });
-      return;
-    }
-
-    // Split the input by comma and clean up each tracking number
-    const trackingNumbers = this.trackingNumbersInput
-      .split(',')
-      .map(num => num.trim())
-      .filter(num => num.length > 0); // Remove empty entries
-
-    if (trackingNumbers.length === 0) {
-      return;
-    }
-
-    // Filter data based on tracking numbers
-    this.__service.getDataByTrackingNumbers(trackingNumbers).subscribe(
-      (res: any) => {
-        console.log('Filtered data:', res);
-        $('#summary1').DataTable().clear();
-        $('#summary1').DataTable().destroy();
-        this.data = res.data;
-        $.getScript('/assets/table/table.js');
-      },
-      (err: any) => {
-        console.error('Error filtering by tracking numbers:', err);
-        $('#summary1').DataTable().destroy();
-        $('#summary1').DataTable().clear();
-        $.getScript('/assets/table/table.js');
-      }
-    );
+    this.applyPickupFilter();
   }
 
   exportToExcel(): void {
@@ -251,7 +226,7 @@ export class PickupComponent implements OnInit {
                   <div style="padding: 10px;">
                     <strong>Mode(✓)</strong> &nbsp;
                     <label style="margin-right: 15px;">Surface <input type="checkbox" ${item.billing_service === 'Surface' ? 'checked' : ''}></label>
-                    <label style="margin-right: 15px;">Air Cargo <input type="checkbox" ${item.billing_service === 'Air Cargo' ? 'checked' : ''}></label>
+                    <label style="margin-right: 15px;">Air Cargo <input type="checkbox" ${item.billing_service === 'Air' ? 'checked' : ''}></label>
                     <label>Express <input type="checkbox" ${item.billing_service === 'Express' ? 'checked' : ''}></label>
                   </div>
                 </div>
@@ -376,7 +351,7 @@ export class PickupComponent implements OnInit {
                   <th style="border:1px solid #000; padding:8px; background-color:#ffffff; font-size: 14px;">DESTINATION</th>
                 </tr>
                 <tr>
-                  <td style="border:1px solid #000; padding:20px;">&nbsp; ${item.origin_city || ''}</td>
+                  <td style="border:1px solid #000; padding:20px;">&nbsp; ${item.client_pincode || ''}</td>
                   <td style="border:1px solid #000; padding:20px;">&nbsp; ${item.destination_pincode || ''}</td>
                 </tr>
                 <tr>

@@ -55,7 +55,8 @@ module.exports = function (app: any) {
   app.post('/saveDRSDatamanifest', manifest.saveDRSData);
   app.post("/deleteDRSData", manifest.deleteDRSData);
   app.post("/updateDRSDatamanifest", manifest.updateDRSData);
-  app.post("/getDRSManifestEditValue",manifest.getDRSManifestEditValue)
+  app.post("/getDRSManifestEditValue",manifest.getDRSManifestEditValue);
+  app.post("/getDRSReportBySheetNo", manifest.getDRSReportBySheetNo);
 
   // Executive class and method
   const team = new team_member();
@@ -98,8 +99,6 @@ module.exports = function (app: any) {
 
   const task = new Task();
   app.post("/getFilterPicupdata", task.getFilterPicupdata)
-  app.post("/getDataPicupReport", task.getDataPicupReport)
-  app.post("/getDataByTrackingNumbers", task.getDataByTrackingNumbers)
   app.post("/getFilterMISdata", task.getFilterMISdata)
   app.post("/getDataMISReport", task.getDataMISReport)
   app.post("/getFilterStatusdata", task.getFilterStatusdata)

@@ -21,6 +21,7 @@ export class StatusReportComponent implements OnInit {
   public selectedTrackingNumber: any = ''
   predefinedRange: string = '';
   clientData : any = []
+  selectedClient: string = '';
 
   constructor( private __clientService:ClientService,public __service: ReportService, private ngxLoader: NgxUiLoaderService, private shipment: ShipmentService) { }
 
@@ -29,11 +30,9 @@ export class StatusReportComponent implements OnInit {
     this.endDate = new Date().toISOString().split('T')[0];
     this.quickTimeFilter = ''
     this.selectedTrackingNumber = ''
-    // this.getDataMISReport({ target: { value: '' } })
-
     this.getSepment();
     this.getClient();
-
+    this.applyStatusFilter();
   }
 
   getClient(){
@@ -50,44 +49,41 @@ export class StatusReportComponent implements OnInit {
     })
   }
 
-  // getDataMISReport(data: any) {
-  //   console.log(data.target.value)
-  //   // this.ngxLoader.start();
-  //   this.__service.getDataMISReport(data.target.value).subscribe((res: any) => {
-  //     console.log(res)
-  //     $('#myTable4').DataTable().clear();
-  //     $('#myTable4').DataTable().destroy();
-  //     this.data = res.data;
-  //     $.getScript('/assets/table/table.js');
-  //     // this.ngxLoader.stop();
-  //   }, (err: any) => {
-  //     $('#myTable4').DataTable().destroy();
-  //     $('#myTable4').DataTable().clear();
-  //     $.getScript('/assets/table/table.js');
-  //     // this.ngxLoader.stop();
-  //   })
-  // }
+  applyStatusFilter() {
+    const payload: any = {};
+
+    if (this.startDate && this.endDate) {
+      payload.start = this.startDate;
+      payload.end = this.endDate;
+    }
+    if (this.selectedClient) {
+      payload.client = this.selectedClient;
+    }
+
+    this.__service.getFilterStatusdata(payload).subscribe((res: any) => {
+      $('#myTable4').DataTable().clear();
+      $('#myTable4').DataTable().destroy();
+      this.data = res.data;
+      $.getScript('/assets/table/table.js');
+    }, (err: any) => {
+      console.log(err);
+      $('#myTable4').DataTable().destroy();
+      $('#myTable4').DataTable().clear();
+      $.getScript('/assets/table/table.js');
+    });
+  }
+
+  onClientChange(event: any) {
+    this.selectedClient = event.target.value || '';
+    this.applyStatusFilter();
+  }
 
   printPage(tracking_number: any) {
     window.open(`/report/status-report/print/${tracking_number}`, '_blank');
   }
 
   onDateChange() {
-    console.log('Start:', this.startDate, 'End:', this.endDate);
-    // Add your data filtering logic here
-    let data = { start: this.startDate, end: this.endDate }
-    this.__service.getFilterStatusdata(data).subscribe((res: any) => {
-      console.log(res)
-      $('#myTable4').DataTable().clear();
-      $('#myTable4').DataTable().destroy();
-      this.data = res.data;
-      $.getScript('/assets/table/table.js');
-    }, err => {
-      console.log(err)
-      $('#myTable4').DataTable().destroy();
-      $('#myTable4').DataTable().clear();
-      $.getScript('/assets/table/table.js');
-    })
+    this.applyStatusFilter();
   }
 
   onPredefinedRangeChange(event: any) {
@@ -118,8 +114,7 @@ export class StatusReportComponent implements OnInit {
 
     this.startDate = start.toISOString().split('T')[0];
     this.endDate = end.toISOString().split('T')[0];
-
-    this.onDateChange();
+    this.applyStatusFilter();
   }
 
 

@@ -5,6 +5,53 @@ import { Res406 } from "../lib/view/406";
 import { RawView } from "../lib/view/RawView";
 import { ModelRawQuery } from "../lib/model/RawQuery";
 
+function respondTrackingSearch(res: Response, error: any, result: any) {
+  if (error != 1) {
+    let objv = new RawView(res);
+    objv.prepare({ status: 500, message: result?.sqlMessage || "Something went wrong!", data: [] });
+    objv.execute();
+    return;
+  }
+
+  const rows = result || [];
+  if (!rows.length) {
+    let objv = new RawView(res);
+    objv.prepare({ status: 404, message: "No tracking information found. Please check the tracking number and try again.", data: [] });
+    objv.execute();
+    return;
+  }
+
+  const row = rows[0];
+  const history: any[] = [];
+  const pushEvent = (status: string, at: any, remark?: string) => {
+    if (!at && status !== 'Booked') return;
+    history.push({
+      status,
+      event_at: at || row.booked_at || row.booking_date,
+      remark: remark || ''
+    });
+  };
+  pushEvent('Booked', row.booked_at || row.booking_date, row.shipment_remark);
+  if (row.forward_manifest_at || row.forwarding_number) {
+    pushEvent('Manifest to Forwarder', row.forward_manifest_at || row.manifest_date, row.manifest_remark);
+  }
+  if (row.branch_manifest_at || row.branch) {
+    pushEvent('Manifest to Branch', row.branch_manifest_at || row.manifest_date, row.manifest_remark);
+  }
+  if (row.drs_at || row.drs_sheet_no || row.drs_status) {
+    pushEvent(row.drs_status || 'Out for Delivery (DRS)', row.drs_at || row.drs_sheet_date, row.delivery_boys_name ? `Delivery Boy: ${row.delivery_boys_name}` : '');
+  }
+  if (row.delivery_at || row.delivery_date || row.delivery_status) {
+    pushEvent(row.delivery_status || 'Delivered', row.delivery_at || row.delivery_date, row.delivery_remark);
+  }
+  row.tracking_history = history;
+  row.current_status = row.current_status || history[history.length - 1]?.status || 'Booked';
+
+  let objv = new RawView(res);
+  objv.prepare({ status: 200, message: "Tracking details fetched successfully!", data: [row] });
+  objv.execute();
+}
+
 export class Client {
   constructor() { }
 
@@ -43,7 +90,7 @@ export class Client {
     session.GetSession((error: any, sessdata: any) => {
       if (error == 1) {
         let objs = new ModelRawNonQuery(req, res);
-        objs.nonqrysql = `INSERT INTO delivery (iduser, tracking_number, origin, booked_on, destination, shipper, forwarding_no, forwarding_by, delivery_date, delivery_time,received_by,relation,mobile_number, remark, landline_number, place, manifest_to) VALUES ( '${sessdata.id}', '${sdata.tracking_number}', '${sdata.origin}', '${sdata.booked_on}', '${sdata.destination}', '${sdata.shipper}', '${sdata.forwarding_no}', '${sdata.forwarding_by}', '${sdata.delivery_date}', '${sdata.delivery_time}', '${sdata.received_by}', '${sdata.relation}', '${sdata.mobile_number}', '${sdata.remark}','${sdata.landline_number}','${sdata.place}','${sdata.manifest_to}')`;
+        objs.nonqrysql = `INSERT INTO delivery (iduser, tracking_number, origin, booked_on, destination, shipper, forwarding_no, forwarding_by, delivery_date, delivery_time,received_by,relation,mobile_number, remark, landline_number, place, manifest_to, consignee_name, status) VALUES ( '${sessdata.id}', '${sdata.tracking_number}', '${sdata.origin}', '${sdata.booked_on}', '${sdata.destination}', '${sdata.shipper}', '${sdata.forwarding_no}', '${sdata.forwarding_by}', '${sdata.delivery_date}', '${sdata.delivery_time}', '${sdata.received_by}', '${sdata.relation}', '${sdata.mobile_number}', '${sdata.remark}','${sdata.landline_number}','${sdata.place}','${sdata.manifest_to}','${sdata.consignee_name}','${sdata.status}')`;
         objs.prepare();
         objs.execute((error: any, result: any) => {
           if (error == 1) {
@@ -72,7 +119,7 @@ export class Client {
     session.GetSession((error: any, sessdata: any) => {
       if (error == 1) {
         let objs = new ModelRawNonQuery(req, res);
-        objs.nonqrysql = `UPDATE delivery SET tracking_number='${sdata.tracking_number}', origin='${sdata.origin}', booked_on='${sdata.booked_on}', destination='${sdata.destination}', shipper='${sdata.shipper}', forwarding_no='${sdata.forwarding_no}', forwarding_by='${sdata.forwarding_by}', delivery_date='${sdata.delivery_date}', delivery_time='${sdata.delivery_time}',received_by='${sdata.received_by}',relation='${sdata.relation}',mobile_number='${sdata.mobile_number}', remark='${sdata.remark}', landline_number='${sdata.landline_number}', place='${sdata.place}', manifest_to='${sdata.manifest_to}' WHERE id='${nId}'`;
+        objs.nonqrysql = `UPDATE delivery SET tracking_number='${sdata.tracking_number}', origin='${sdata.origin}', booked_on='${sdata.booked_on}', destination='${sdata.destination}', shipper='${sdata.shipper}', forwarding_no='${sdata.forwarding_no}', forwarding_by='${sdata.forwarding_by}', delivery_date='${sdata.delivery_date}', delivery_time='${sdata.delivery_time}',received_by='${sdata.received_by}',relation='${sdata.relation}',mobile_number='${sdata.mobile_number}', remark='${sdata.remark}', landline_number='${sdata.landline_number}', place='${sdata.place}', manifest_to='${sdata.manifest_to}', consignee_name='${sdata.consignee_name}' , status='${sdata.status}' WHERE id='${nId}'`;
         objs.prepare();
         objs.execute((error: any, result: any) => {
           if (error == 1) {
@@ -410,19 +457,22 @@ export class Client {
     m.manifest_number,
     m.forwarding_number,
     m.forwarding_by,
-    m.status,
+    m.status AS manifest_status,
     m.driver_name,
     m.vehicle_number,
     m.created_at AS manifest_created_at,
 
     b.destination,
     b.branch,
-    b.vendor
+    b.vendor,
+    b.status AS branch_status,
+
+    d.track_status AS drs_tracking_status
 
 FROM shipment2 s
-LEFT JOIN manifest_to_forward m 
-    ON s.awb_no = m.tracking_number LEFT JOIN manifest_to_branch b
-    ON s.awb_no = b.tracking_number`;
+LEFT JOIN manifest_to_forward m ON s.awb_no = m.tracking_number 
+LEFT JOIN manifest_to_branch b ON s.awb_no = b.tracking_number
+LEFT JOIN drs_tracking_manifest_status d ON s.awb_no = d.tracking_number`;
         objs.prepare();
         objs.execute((error: any, result: any) => {
           if (error == 1) {
@@ -514,7 +564,8 @@ LEFT JOIN manifest_to_forward m
           height = '${sdata.data.height}',
           divisor = '${sdata.data.divisor}',
           remark = '${sdata.data.remark}',
-          type = '${sdata.data.type}'
+          type = '${sdata.data.type}',
+          final_volumetric_weight = '${sdata.data.final_volumetric_weight}'
         WHERE id = '${sdata.id}' AND iduser = '${sessdata.id}'
           `;
         objs.prepare();
@@ -545,7 +596,7 @@ LEFT JOIN manifest_to_forward m
     session.GetSession((error: any, sessdata: any) => {
       if (error == 1) {
         let objs = new ModelRawQuery(req, res);
-        objs.qrysql = `INSERT INTO shipment2 (iduser, awb_no, ref_no, booking_date, client, billing_service, indent_no, pickup_point, consignor_name, company_name, origin_city, state, country, pin_code, mobile_no, alt_mobile_no, email_id, gstin, aadhaar_no, warehousing_receipt_no, challan_no, delivery_no, po_no, volumetric_weight, pkgs, actual_weight, weight_unit, length, width, height, divisor, final_volumetric_weight, remark, type) VALUES ('${sessdata.id}', '${sdata.awb_no}', '${sdata.ref_no}', '${sdata.booking_date}', '${sdata.client}', '${sdata.billing_service}', '${sdata.indent_no}', '${sdata.pickup_point}', '${sdata.consignor_name}', '${sdata.company_name}', '${sdata.origin_city}', '${sdata.state}', '${sdata.country}', '${sdata.pin_code}', '${sdata.mobile_no}', '${sdata.alt_mobile_no}', '${sdata.email_id}', '${sdata.gstin}', '${sdata.aadhaar_no}', '${sdata.warehousing_receipt_no}', '${sdata.challan_no}', '${sdata.delivery_no}', '${sdata.po_no}', '${volumetric_weight}', '${sdata.pkgs}', '${sdata.actual_weight}', '${sdata.weight_unit}', '${sdata.length}', '${sdata.width}', '${sdata.height}', '${sdata.divisor}', '${sdata.final_volumetric_weight}', '${sdata.remark}', '${sdata.type}')`;
+        objs.qrysql = `INSERT INTO shipment2 (iduser, awb_no, ref_no, booking_date, client_id, billing_service, indent_no, pickup_point, consignor_name, company_name, origin_city, state, country, pin_code, mobile_no, alt_mobile_no, email_id, gstin, aadhaar_no, warehousing_receipt_no, challan_no, delivery_no, po_no, volumetric_weight, pkgs, actual_weight, weight_unit, length, width, height, divisor, final_volumetric_weight, remark, type) VALUES ('${sessdata.id}', '${sdata.awb_no}', '${sdata.ref_no}', '${sdata.booking_date}', '${sdata.client}', '${sdata.billing_service}', '${sdata.indent_no}', '${sdata.pickup_point}', '${sdata.consignor_name}', '${sdata.company_name}', '${sdata.origin_city}', '${sdata.state}', '${sdata.country}', '${sdata.pin_code}', '${sdata.mobile_no}', '${sdata.alt_mobile_no}', '${sdata.email_id}', '${sdata.gstin}', '${sdata.aadhaar_no}', '${sdata.warehousing_receipt_no}', '${sdata.challan_no}', '${sdata.delivery_no}', '${sdata.po_no}', '${volumetric_weight}', '${sdata.pkgs}', '${sdata.actual_weight}', '${sdata.weight_unit}', '${sdata.length}', '${sdata.width}', '${sdata.height}', '${sdata.divisor}', '${sdata.final_volumetric_weight}', '${sdata.remark}', '${sdata.type}')`;
         objs.prepare();
         objs.execute((error: any, result: any) => {
           if (error == 1) {
@@ -625,53 +676,228 @@ WHERE id='${sdata.id}';
 
   public saveSearch(req: Request, res: Response, next: NextFunction) {
     let sdata = req.body.data;
-    // console.log("value", sdata, sdata.value);
     let session = new SessionManagment(req, res, next);
     session.GetSession((error: any, sessdata: any) => {
-      if (error == 1) {
-        let objs = new ModelRawQuery(req, res);
-        if (sdata.trackingNumber) {
-          objs.qrysql = [
-            "SELECT",
-            "s.awb_no AS tracking_number, s.client AS client_name, s.pickup_point, s.services AS service_type,",
-            "s.consignor_address1 AS client_address, s.origin_city AS client_city, s.state AS client_state, s.country AS client_country, s.pin_code AS client_pin_code, s.mobile_no AS client_mobile, s.email_id AS client_email, s.booking_date,",
-            "s.consignor_name AS consignee_name, s.destinations AS consignee_address, s.origin_city AS consignee_city, s.state AS consignee_state, s.country AS consignee_country, s.pin_code AS consignee_pin_code, s.mobile_no AS consignee_mobile, s.email_id AS consignee_email, s.type,",
-            "mb.manifest_number, mb.date AS manifest_date, mb.forwarding_by, mb.forwarding_number, mb.destination, mb.branch, mb.status AS manifest_status,",
-            "mb.vehicle_number, mb.driver_name, mb.driver_contact,",
-            "d.delivery_date, d.delivery_time, d.received_by, d.relation, d.mobile_number AS receiver_mobile,",
-            "v.vandor_name AS vendor_name, v.vander_description, v.vander_address, v.contact_person, v.email AS vendor_email,",
-            "s.remark AS shipment_remark, mb.remarks AS manifest_remark, d.remark AS delivery_remark",
-            "FROM shipment2 s",
-            "LEFT JOIN manifest_to_branch mb ON s.awb_no = mb.tracking_number",
-            "LEFT JOIN manifest_to_forward mf ON s.awb_no = mf.tracking_number",
-            "LEFT JOIN delivery d ON s.awb_no = d.tracking_number",
-            "LEFT JOIN vander v ON mb.vendor = v.vandor_name",
-            "WHERE s.iduser = '" + sessdata.id + "' AND s.awb_no = '" + sdata.trackingNumber + "' LIMIT 1"
-          ].join(" ");
-        } else {
-          objs.qrysql = "SELECT NULL AS tracking_number LIMIT 0";
-        }
-        objs.prepare();
-        objs.execute((error: any, result: any) => {
-          if (error == 1) {
-            let objv = new RawView(res);
-            objv.prepare({ status: error, message: "data get Successfully!", data: result });
-            objv.execute();
-          } else {
-            let objv = new RawView(res);
-            objv.prepare({ status: error, message: "Something went wrong!" });
-            objv.execute();
-          }
-        });
-      } else {
+      if (error != 1) {
         let objv = new Res406(res);
         objv.prepare("No seesion found!");
         objv.execute();
+        return;
       }
+
+      const trackingNumber = String(sdata?.trackingNumber ?? '').trim().replace(/'/g, "''");
+      if (!trackingNumber) {
+        let objv = new RawView(res);
+        objv.prepare({ status: 400, message: "Tracking number is required.", data: [] });
+        objv.execute();
+        return;
+      }
+
+      // Branch/child users share parent account shipments
+      const userIds = [sessdata.id, sessdata.idparent, sessdata.idaccount]
+        .filter((id: any) => id !== null && id !== undefined && id !== '')
+        .map((id: any) => `'${String(id).replace(/'/g, "''")}'`);
+      const uniqueUserIds = [...new Set(userIds)].join(',');
+
+      let objs = new ModelRawQuery(req, res);
+      objs.qrysql = `
+        SELECT
+          s.awb_no AS tracking_number,
+          COALESCE(c.client_name, s.client, s.company_name) AS client_name,
+          s.pickup_point,
+          COALESCE(s.services, s.billing_service) AS service_type,
+          COALESCE(c.client_address, s.company_name, '') AS client_address,
+          COALESCE(c.city, s.origin_city) AS client_city,
+          COALESCE(c.state, s.state) AS client_state,
+          COALESCE(c.country, s.country) AS client_country,
+          COALESCE(c.pincode, s.pin_code) AS client_pin_code,
+          COALESCE(c.mobile_no, s.mobile_no) AS client_mobile,
+          COALESCE(c.email, s.email_id) AS client_email,
+          s.booking_date,
+          s.ref_no,
+          s.po_no,
+          s.indent_no,
+          s.pkgs AS packages,
+          s.actual_weight,
+          s.volumetric_weight,
+          s.final_volumetric_weight,
+          s.weight_unit,
+          s.type,
+          s.consignor_name AS consignee_name,
+          COALESCE(s.destinations, CONCAT_WS(', ', NULLIF(s.pickup_point,''), NULLIF(s.state,''), NULLIF(s.country,''), NULLIF(s.pin_code,''))) AS consignee_address,
+          s.origin_city AS consignee_city,
+          s.state AS consignee_state,
+          s.country AS consignee_country,
+          s.pin_code AS consignee_pin_code,
+          s.mobile_no AS consignee_mobile,
+          s.email_id AS consignee_email,
+          s.origin_city AS origin,
+          COALESCE(mb.destination, s.origin_city) AS destination,
+          COALESCE(mf.manifest_number, mb.manifest_number) AS manifest_number,
+          COALESCE(mf.date, mb.date) AS manifest_date,
+          COALESCE(mf.forwarding_by, mb.forwarding_by) AS forwarding_by,
+          COALESCE(mf.forwarding_number, mb.forwarding_number) AS forwarding_number,
+          COALESCE(mb.branch, '') AS branch,
+          COALESCE(mf.status, mb.status) AS manifest_status,
+          COALESCE(mf.vehicle_number, mb.vehicle_number) AS vehicle_number,
+          COALESCE(mf.driver_name, mb.driver_name) AS driver_name,
+          COALESCE(mf.driver_contact, mb.driver_contact) AS driver_contact,
+          d.delivery_date,
+          d.delivery_time,
+          d.received_by,
+          d.relation,
+          d.mobile_number AS receiver_mobile,
+          d.status AS delivery_status,
+          COALESCE(dts.track_status, dm.shipment_status) AS drs_status,
+          dm.drs_sheet_no,
+          dm.drs_sheet_date,
+          dm.delivery_boys_name,
+          dm.delivery_boys_contact,
+          COALESCE(
+            d.status,
+            dts.track_status,
+            dm.shipment_status,
+            mf.status,
+            mb.status,
+            'Booked'
+          ) AS current_status,
+          COALESCE(v.vandor_name, mb.vendor, mf.forwarding_by) AS vendor_name,
+          v.vander_description,
+          v.vander_address,
+          v.contact_person,
+          v.email AS vendor_email,
+          s.remark AS shipment_remark,
+          COALESCE(mf.remarks, mb.remarks) AS manifest_remark,
+          d.remark AS delivery_remark,
+          COALESCE(u.username, CAST(s.iduser AS CHAR)) AS created_by,
+          'Booking' AS module,
+          DATE(s.created_at) AS created_date,
+          TIME(s.created_at) AS created_time,
+          COALESCE(uu.username, u.username, CAST(s.iduser AS CHAR)) AS updated_by,
+          CASE
+            WHEN d.id IS NOT NULL THEN 'Delivery'
+            WHEN dm.id IS NOT NULL OR dts.id IS NOT NULL THEN 'DRS Manifest'
+            WHEN mf.id IS NOT NULL THEN 'Manifest to Forwarder'
+            WHEN mb.id IS NOT NULL THEN 'Manifest to Branch'
+            ELSE 'Booking'
+          END AS updated_module,
+          DATE(COALESCE(d.updated_at, dm.updated_at, mf.updated_at, mb.updated_at, s.updated_at, s.created_at)) AS updated_date,
+          TIME(COALESCE(d.updated_at, dm.updated_at, mf.updated_at, mb.updated_at, s.updated_at, s.created_at)) AS updated_time,
+          s.created_at AS booked_at,
+          COALESCE(mf.created_at, mf.date) AS forward_manifest_at,
+          COALESCE(mb.created_at, mb.date) AS branch_manifest_at,
+          dm.created_at AS drs_at,
+          d.created_at AS delivery_at
+        FROM shipment2 s
+        LEFT JOIN client c ON (c.id = s.client_id OR c.id = s.client OR c.client_name = s.client)
+        LEFT JOIN users u ON u.id = s.iduser
+        LEFT JOIN users uu ON uu.id = s.iduser
+        LEFT JOIN manifest_to_forward mf ON mf.tracking_number = s.awb_no
+        LEFT JOIN manifest_to_branch mb ON mb.tracking_number = s.awb_no
+        LEFT JOIN delivery d ON d.tracking_number = s.awb_no
+        LEFT JOIN vander v ON (v.vandor_name = mb.vendor OR v.vandor_name = mf.forwarding_by)
+        LEFT JOIN drs_tracking_numbers dtn ON dtn.tracking_number = s.awb_no
+        LEFT JOIN drs_manifest dm ON dm.id = dtn.manifest_id
+        LEFT JOIN drs_tracking_manifest_status dts ON dts.tracking_number = s.awb_no
+        WHERE s.awb_no = '${trackingNumber}'
+          AND s.iduser IN (${uniqueUserIds})
+        LIMIT 1
+      `;
+      objs.prepare();
+      objs.execute((error: any, result: any) => {
+        if (error != 1) {
+          // Fallback without optional columns that may not exist on older schemas
+          console.log("saveSearch primary query failed:", result?.sqlMessage);
+          const fallback = new ModelRawQuery(req, res);
+          fallback.qrysql = `
+            SELECT
+              s.awb_no AS tracking_number,
+              COALESCE(c.client_name, s.client, s.company_name) AS client_name,
+              s.pickup_point,
+              s.billing_service AS service_type,
+              COALESCE(c.client_address, s.company_name, '') AS client_address,
+              COALESCE(c.city, s.origin_city) AS client_city,
+              COALESCE(c.state, s.state) AS client_state,
+              COALESCE(c.country, s.country) AS client_country,
+              COALESCE(c.pincode, s.pin_code) AS client_pin_code,
+              COALESCE(c.mobile_no, s.mobile_no) AS client_mobile,
+              COALESCE(c.email, s.email_id) AS client_email,
+              s.booking_date,
+              s.ref_no,
+              s.po_no,
+              s.indent_no,
+              s.pkgs AS packages,
+              s.actual_weight,
+              s.volumetric_weight,
+              s.weight_unit,
+              s.type,
+              s.consignor_name AS consignee_name,
+              COALESCE(s.destinations, s.pickup_point) AS consignee_address,
+              s.origin_city AS consignee_city,
+              s.state AS consignee_state,
+              s.country AS consignee_country,
+              s.pin_code AS consignee_pin_code,
+              s.mobile_no AS consignee_mobile,
+              s.email_id AS consignee_email,
+              s.origin_city AS origin,
+              COALESCE(mb.destination, s.origin_city) AS destination,
+              COALESCE(mf.manifest_number, mb.manifest_number) AS manifest_number,
+              COALESCE(mf.date, mb.date) AS manifest_date,
+              COALESCE(mf.forwarding_by, mb.forwarding_by) AS forwarding_by,
+              COALESCE(mf.forwarding_number, mb.forwarding_number) AS forwarding_number,
+              mb.branch,
+              COALESCE(mf.status, mb.status) AS manifest_status,
+              COALESCE(mf.vehicle_number, mb.vehicle_number) AS vehicle_number,
+              COALESCE(mf.driver_name, mb.driver_name) AS driver_name,
+              COALESCE(mf.driver_contact, mb.driver_contact) AS driver_contact,
+              d.delivery_date,
+              d.delivery_time,
+              d.received_by,
+              d.relation,
+              d.mobile_number AS receiver_mobile,
+              d.status AS delivery_status,
+              COALESCE(d.status, mf.status, mb.status, 'Booked') AS current_status,
+              COALESCE(v.vandor_name, mb.vendor, mf.forwarding_by) AS vendor_name,
+              v.vander_description,
+              v.vander_address,
+              v.contact_person,
+              v.email AS vendor_email,
+              s.remark AS shipment_remark,
+              COALESCE(mf.remarks, mb.remarks) AS manifest_remark,
+              d.remark AS delivery_remark,
+              COALESCE(u.username, CAST(s.iduser AS CHAR)) AS created_by,
+              'Booking' AS module,
+              DATE(s.created_at) AS created_date,
+              TIME(s.created_at) AS created_time,
+              COALESCE(u.username, CAST(s.iduser AS CHAR)) AS updated_by,
+              'Booking' AS updated_module,
+              DATE(COALESCE(s.updated_at, s.created_at)) AS updated_date,
+              TIME(COALESCE(s.updated_at, s.created_at)) AS updated_time,
+              s.created_at AS booked_at,
+              mf.created_at AS forward_manifest_at,
+              mb.created_at AS branch_manifest_at,
+              d.created_at AS delivery_at
+            FROM shipment2 s
+            LEFT JOIN client c ON (c.id = s.client_id OR c.id = s.client OR c.client_name = s.client)
+            LEFT JOIN users u ON u.id = s.iduser
+            LEFT JOIN manifest_to_forward mf ON mf.tracking_number = s.awb_no
+            LEFT JOIN manifest_to_branch mb ON mb.tracking_number = s.awb_no
+            LEFT JOIN delivery d ON d.tracking_number = s.awb_no
+            LEFT JOIN vander v ON (v.vandor_name = mb.vendor OR v.vandor_name = mf.forwarding_by)
+            WHERE s.awb_no = '${trackingNumber}'
+              AND s.iduser IN (${uniqueUserIds})
+            LIMIT 1
+          `;
+          fallback.prepare();
+          fallback.execute((err2: any, result2: any) => {
+            respondTrackingSearch(res, err2, result2);
+          });
+          return;
+        }
+        respondTrackingSearch(res, error, result);
+      });
     });
   }
-
-
 
   public saveBranchData(req: Request, res: Response, next: NextFunction) {
     let sdata = req.body.data;
@@ -686,7 +912,7 @@ WHERE id='${sdata.id}';
           let insertId = result.insertId
           if (error == 1) {
             let objs = new ModelRawQuery(req, res);
-            let menu: any = JSON.stringify([{ "label": "Workspace", "icon": "home", "link": "/dashboard", "isActive": false }, { "label": "Users & Permissions", "icon": "users", "link": "/team/team", "isActive": false }, { "label": "Client", "icon": "user", "link": "/client/client", "isActive": false }, { "label": "Branch", "icon": "calendar", "link": "/branch/branch", "isActive": false }, { "label": "Vendor", "icon": "users", "link": "/vander/vander", "isActive": false }, { "label": "Booking Master", "icon": "calendar", "isActive": false, "subItems": [{ "label": "Booking", "link": "/shipment/add", "isActive": false }, { "label": "Booking Import", "link": "/shipment/import", "isActive": false }, { "label": "Booking Report", "link": "/shipment/shipment", "isActive": false }, { "label": "Booking Update", "link": "/shipment/update", "isActive": false }] }, { "label": "Manifest Master", "icon": "file-text", "isActive": false, "subItems": [{ "label": "Manifest to Forworder", "link": "/manifests/manifests", "isActive": false }, { "label": "Manifest to Branch", "link": "/manifests/manifest-to-branch", "isActive": false }, { "label": "Manifest DRS", "link": "/manifests/manifest-to-drs", "isActive": false }] }, { "label": "Delivery Master", "icon": "truck", "isActive": false, "subItems": [{ "label": "Delivery", "link": "/delivery/add", "isActive": false }, { "label": "Delivery Import", "link": "/delivery/delivery-import", "isActive": false }, { "label": "Delivery Report", "link": "/delivery/delivery-report", "isActive": false }, { "label": "Delivery Update", "link": "/delivery/delivery-update", "isActive": false }] }, { "label": "Report", "icon": "bar-chart-2", "isActive": false, "subItems": [{ "label": "Pickup Report", "link": "/report/picup-report", "isActive": false }, { "label": "MIS Report", "link": "/report/mis-report", "isActive": false }, { "label": "Status Report", "link": "/report/status-report", "isActive": false }] }, { "label": "Print", "icon": "printer", "isActive": false, "subItems": [{ "label": "Receipt Report Print", "link": "/report/pickup-report-print", "isActive": false }, { "label": "MIS Report Print", "link": "/report/mis-report-print", "isActive": false }, { "label": "DRS Print", "link": "/report/drs-report", "isActive": false }] }, { "label": "Views", "icon": "eye", "link": "/report/deliveries", "isActive": false }]);
+            let menu: any = JSON.stringify([{ "label": "Workspace", "icon": "home", "link": "/dashboard", "isActive": false }, { "label": "Users & Permissions", "icon": "users", "link": "/team/team", "isActive": false }, { "label": "Client", "icon": "user", "link": "/client/client", "isActive": false }, { "label": "Branch", "icon": "calendar", "link": "/branch/branch", "isActive": false }, { "label": "Vendor", "icon": "users", "link": "/vander/vander", "isActive": false }, { "label": "Booking Master", "icon": "calendar", "isActive": false, "subItems": [{ "label": "Booking", "link": "/shipment/add", "isActive": false }, { "label": "Booking Import", "link": "/shipment/import", "isActive": false }, { "label": "Booking Report", "link": "/shipment/shipment", "isActive": false }, { "label": "Booking Update", "link": "/shipment/update", "isActive": false }] }, { "label": "Manifest Master", "icon": "file-text", "isActive": false, "subItems": [{ "label": "Manifest to Forworder", "link": "/manifests/manifests", "isActive": false }, { "label": "Manifest to Branch", "link": "/manifests/manifest-to-branch", "isActive": false }, { "label": "Manifest DRS", "link": "/manifests/manifest-to-drs", "isActive": false }] }, { "label": "Delivery Master", "icon": "truck", "isActive": false, "subItems": [{ "label": "Delivery", "link": "/delivery/add", "isActive": false }, { "label": "Delivery Import", "link": "/delivery/delivery-import", "isActive": false }, { "label": "Delivery Report", "link": "/delivery/delivery-update", "isActive": false }, { "label": "Delivery Update", "link": "/delivery/delivery-update", "isActive": false }] }, { "label": "Report", "icon": "bar-chart-2", "isActive": false, "subItems": [{ "label": "Pickup Report", "link": "/report/picup-report", "isActive": false }, { "label": "MIS Report", "link": "/report/mis-report", "isActive": false }, { "label": "Status Report", "link": "/report/status-report", "isActive": false }] }, { "label": "Print", "icon": "printer", "isActive": false, "subItems": [{ "label": "Receipt Report Print", "link": "/report/pickup-report-print", "isActive": false }, { "label": "MIS Report Print", "link": "/report/mis-report-print", "isActive": false }, { "label": "DRS Print", "link": "/report/drs-report", "isActive": false }] }, { "label": "Views", "icon": "eye", "link": "/report/deliveries", "isActive": false }]);
             console.log("menu", menu)
             objs.qrysql = `INSERT INTO users (idparent, username, password, type, menu, idbranch) VALUES ('${sessdata.id}', '${sdata.user_name}', '${sdata.password}', 4, '${menu}', '${insertId}')`;
             objs.prepare();

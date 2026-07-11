@@ -29,7 +29,7 @@ export class AddDeliveryComponent implements OnInit {
       shipper: ['',],
       forwarding_no: [''],
       forwarding_by: [''],
-      status: ['Intransit',],
+      status: ['',],
       delivery_date: [''],
       delivery_time: [''],
       received_by: [''],
@@ -80,17 +80,21 @@ export class AddDeliveryComponent implements OnInit {
 
     // When user selects a tracking number, patch origin, destination, consignee_name from that shipment
     this.deliveryForm.get('tracking_number')?.valueChanges.subscribe((awb: string | number) => {
+      console.log(awb)
+      console.log(this.trackingOptions)
       const val = String(awb ?? '').trim();
       if (!val || !Array.isArray(this.trackingOptions)) return;
       const item = this.trackingOptions.find((o: any) => String(o?.awb_no ?? '').trim() === val);
       if (item) {
         const origin = (item.pickup_point ?? item.origin ?? item.origin_city ?? '').toString().trim();
-        const destination = (item.destination ?? item.destinations ?? [item.state, item.country, item.pin_code].filter(Boolean).join(', ')).toString().trim();
+        const destination = (item.origin_city ?? item.destinations ?? [item.state, item.country, item.pin_code].filter(Boolean).join(', ')).toString().trim();
         const consigneeName = (item.consignee_name ?? item.consignor_name ?? '').toString().trim();
         const forwarding_no = (item.forwarding_number ?? '').toString().trim();
         const forwarding_by = (item.forwarding_by ?? '').toString().trim();
         const manifest_to = (item.destination ?? '').toString().trim();
         const place = (item.branch ??  item.vendor ?? '').toString().trim();
+        const status = ( item.drs_tracking_status ?? item.manifest_status ?? item.branch_status ?? '').toString().trim();
+        console.log(status)
         this.deliveryForm.patchValue({
           origin,
           destination,
@@ -99,6 +103,7 @@ export class AddDeliveryComponent implements OnInit {
           forwarding_by,
           manifest_to,
           place,
+          status,
         }, { emitEvent: false });
       }
     });
@@ -196,10 +201,10 @@ export class AddDeliveryComponent implements OnInit {
       })
     } else {
       console.log("save")
-      // this.service.saveDeliverydata(this.deliveryForm.value).subscribe(res => {
-      //   console.log(res)
-      //   this.router.navigate(['/delivery/delivery'])
-      // })
+      this.service.saveDeliverydata(this.deliveryForm.value).subscribe(res => {
+        console.log(res)
+        this.router.navigate(['/delivery/delivery'])
+      })
     }
   }
 

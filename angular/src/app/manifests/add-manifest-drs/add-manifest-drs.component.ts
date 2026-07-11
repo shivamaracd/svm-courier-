@@ -29,14 +29,14 @@ export class AddManifestDrsComponent implements OnInit {
   constructor(private toest: NgToastService, private ngxLoader: NgxUiLoaderService, private route: ActivatedRoute, private fb: FormBuilder, private router: Router, private service: ManifestsService, private shipment: ShipmentService, private vanderservice: VanderService
   ) {
     this.manifestDrsForm = this.fb.group({
-      tracking_number: [''],
-      origin: [''],
-      manifest_number: [{ value: '', disabled: false }],
+      tracking_number: ['', Validators.required],
+      origin: ['', Validators.required],
+      manifest_number: [{ value: '', disabled: false }, Validators.required],
       drs_sheet_date: [new Date().toISOString().split('T')[0], Validators.required],
-      delivery_boys_name: [''],
-      delivery_boys_contact: [''],
-      drs_sheet_no: [''],
-      shipment_status: ['']
+      delivery_boys_name: ['', Validators.required],
+      delivery_boys_contact: ['', Validators.required],
+      drs_sheet_no: ['', Validators.required],
+      shipment_status: ['pending', Validators.required]
     });
   }
 
@@ -96,17 +96,21 @@ export class AddManifestDrsComponent implements OnInit {
           const manifest = res.data[0];
           this.nidds = manifest.id;
 
-          const date = new Date(manifest.created_at);
-          let value = date.toISOString().split('T')[0];
+          const sheetDate = manifest.drs_sheet_date
+            ? new Date(manifest.drs_sheet_date).toISOString().split('T')[0]
+            : new Date(manifest.created_at).toISOString().split('T')[0];
+          const trackingStr = Array.isArray(manifest.tracking_numbers) && manifest.tracking_numbers.length
+            ? manifest.tracking_numbers.join(', ')
+            : (manifest.tracking_number || '');
           this.manifestDrsForm.patchValue({
             manifest_number: manifest.manifest_number || '',
             origin: manifest.origin || '',
-            drs_sheet_date: value || '',
-            tracking_number: manifest.tracking_numbers ? manifest.tracking_numbers.join(', ') : '',
+            drs_sheet_date: sheetDate || '',
+            tracking_number: trackingStr,
             drs_sheet_no: manifest.drs_sheet_no || '',
             delivery_boys_name: manifest.delivery_boys_name || '',
             delivery_boys_contact: manifest.delivery_boys_contact || '',
-            shipment_status: manifest.shipment_status || ''
+            shipment_status: manifest.shipment_status || 'Pending'
           });
         }
       });
@@ -199,23 +203,36 @@ export class AddManifestDrsComponent implements OnInit {
     delete formData.tracking_number;
 
     console.log('Submitted data:', formData);
-    if (formData) {
-      if (this.nidds > 0) {
-        this.service.updateDRSDatamanifest(formData, this.nidds).subscribe(res => {
-          console.log("update", res)
-          this.nidds = null
-          this.router.navigate(['manifests/manifest-to-drs'])
-        }, err => {
-          console.log(err)
-        })
-      } else {
-        this.service.saveDRSDatamanifest(formData).subscribe(res => {
-          console.log("save", res)
-          this.router.navigate(['manifests/manifest-to-drs'])
-        }, err => {
-          console.log(err)
-        })
-      }
+    this.ngxLoader.start();
+    if (this.nidds > 0) {
+      this.service.updateDRSDatamanifest({ ...formData, id: this.nidds }, this.nidds).subscribe(res => {
+        this.ngxLoader.stop();
+        if (res.status === 200 || res.status === 1) {
+          this.toest.success({ detail: "Success", summary: res.message || "DRS Manifest updated", duration: 3000 });
+          this.nidds = null;
+          this.router.navigate(['manifests/manifest-to-drs']);
+        } else {
+          this.toest.error({ detail: "Error", summary: res.message || "Update failed", duration: 5000 });
+        }
+      }, err => {
+        this.ngxLoader.stop();
+        this.toest.error({ detail: "Error", summary: "Failed to update DRS Manifest", duration: 5000 });
+        console.log(err);
+      });
+    } else {
+      this.service.saveDRSDatamanifest(formData).subscribe(res => {
+        this.ngxLoader.stop();
+        if (res.status === 200 || res.status === 1) {
+          this.toest.success({ detail: "Success", summary: res.message || "DRS Manifest saved", duration: 3000 });
+          this.router.navigate(['manifests/manifest-to-drs']);
+        } else {
+          this.toest.error({ detail: "Error", summary: res.message || "Save failed", duration: 5000 });
+        }
+      }, err => {
+        this.ngxLoader.stop();
+        this.toest.error({ detail: "Error", summary: "Failed to save DRS Manifest", duration: 5000 });
+        console.log(err);
+      });
     }
   }
 
